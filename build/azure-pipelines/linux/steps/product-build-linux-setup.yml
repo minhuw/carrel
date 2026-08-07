@@ -26,11 +26,6 @@ steps:
       parameters:
         os: linux
 
-    - template: ../../common/workspace-image.yml@self
-      parameters:
-        mode: ${{ parameters.VSCODE_WORKSPACE_IMAGE }}
-        name: linux-$(VSCODE_ARCH)
-
   - ${{ if gt(length(parameters.VSCODE_TEST_IDS), 0) }}:
     - template: ../../common/ensure-test-artifact-directories.yml@self
 

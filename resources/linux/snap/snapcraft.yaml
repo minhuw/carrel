@@ -1,15 +1,9 @@
 name: @@NAME@@
 version: '@@VERSION@@'
-title: Visual Studio Code
-summary: Code editing. Redefined.
+summary: A calm, focused code editor
 description: |
-  Visual Studio Code is a new choice of tool that combines the
-  simplicity of a code editor with what developers need for the core
-  edit-build-debug cycle.
-contact: https://github.com/microsoft/vscode
-issues: https://github.com/microsoft/vscode/issues
-source-code: https://github.com/microsoft/vscode
-website: https://code.visualstudio.com/
+  Carrel focuses on editing, files, search, source control, terminals,
+  and extensions in a clear desktop workspace.
 
 platforms:
   @@ARCHITECTURE@@:

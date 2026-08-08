@@ -6,11 +6,11 @@
 import { Disposable } from '../../base/common/lifecycle.js';
 import { IContextKeyService, IContextKey, setConstant as setConstantContextKey } from '../../platform/contextkey/common/contextkey.js';
 import { IsMacContext, IsLinuxContext, IsWindowsContext, IsWebContext, IsMacNativeContext, IsDevelopmentContext, IsIOSContext, ProductQualityContext, IsMobileContext, IsChromeOSContext } from '../../platform/contextkey/common/contextkeys.js';
-import { SplitEditorsVertically, InEditorZenModeContext, AuxiliaryBarVisibleContext, SecondarySideBarVisibleContext, SideBarVisibleContext, PanelAlignmentContext, PanelMaximizedContext, PanelVisibleContext, EmbedderIdentifierContext, EditorTabsVisibleContext, IsMainEditorCenteredLayoutContext, MainEditorAreaVisibleContext, ChatPartEnabledContext, ChatPartVisibleContext, EditorAreaHiddenByChatContext, DirtyWorkingCopiesContext, EmptyWorkspaceSupportContext, EnterMultiRootWorkspaceSupportContext, HasWebFileSystemAccess, IsMainWindowFullscreenContext, OpenFolderWorkspaceSupportContext, RemoteNameContext, VirtualWorkspaceContext, WorkspaceHasVirtualContentContext, WorkbenchStateContext, WorkbenchScopeContext, WorkbenchModeContext, WorkspaceFolderCountContext, PanelPositionContext, TemporaryWorkspaceContext, TitleBarVisibleContext, TitleBarStyleContext, IsAuxiliaryWindowFocusedContext, IsEditContextSupportedContext, ActiveEditorGroupEmptyContext, ActiveEditorGroupIndexContext, ActiveEditorGroupLastContext, ActiveEditorGroupLockedContext, MultipleEditorGroupsContext, EditorsVisibleContext, AuxiliaryBarMaximizedContext, AuxiliaryBarMaximizeHiddenContext, InAutomationContext, IsSessionsWindowContext } from '../common/contextkeys.js';
+import { SplitEditorsVertically, InEditorZenModeContext, AuxiliaryBarVisibleContext, SecondarySideBarVisibleContext, SideBarVisibleContext, PanelAlignmentContext, PanelMaximizedContext, PanelVisibleContext, EmbedderIdentifierContext, EditorTabsVisibleContext, IsMainEditorCenteredLayoutContext, MainEditorAreaVisibleContext, DirtyWorkingCopiesContext, EmptyWorkspaceSupportContext, EnterMultiRootWorkspaceSupportContext, HasWebFileSystemAccess, IsMainWindowFullscreenContext, OpenFolderWorkspaceSupportContext, RemoteNameContext, VirtualWorkspaceContext, WorkspaceHasVirtualContentContext, WorkbenchStateContext, WorkbenchScopeContext, WorkspaceFolderCountContext, PanelPositionContext, TemporaryWorkspaceContext, TitleBarVisibleContext, TitleBarStyleContext, IsAuxiliaryWindowFocusedContext, IsEditContextSupportedContext, ActiveEditorGroupEmptyContext, ActiveEditorGroupIndexContext, ActiveEditorGroupLastContext, ActiveEditorGroupLockedContext, MultipleEditorGroupsContext, EditorsVisibleContext, AuxiliaryBarMaximizedContext, AuxiliaryBarMaximizeHiddenContext, InAutomationContext } from '../common/contextkeys.js';
 import { preferredSideBySideGroupDirection, GroupDirection, IEditorGroupsService } from '../services/editor/common/editorGroupsService.js';
 import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
 import { IWorkbenchEnvironmentService } from '../services/environment/common/environmentService.js';
-import { WorkbenchState, WorkbenchMode, IWorkspaceContextService, isTemporaryWorkspace } from '../../platform/workspace/common/workspace.js';
+import { WorkbenchState, IWorkspaceContextService, isTemporaryWorkspace } from '../../platform/workspace/common/workspace.js';
 import { IWorkbenchLayoutService, Parts, positionToString } from '../services/layout/browser/layoutService.js';
 import { getRemoteName } from '../../platform/remote/common/remoteHosts.js';
 import { getVirtualWorkspaceScheme, hasVirtualWorkspaceContent } from '../../platform/workspace/common/virtualWorkspace.js';
@@ -39,7 +39,6 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
 	private workbenchStateContext: IContextKey<string>;
 	private workbenchScopeContext: IContextKey<string>;
-	private workbenchModeContext: IContextKey<string>;
 	private workspaceFolderCountContext: IContextKey<number>;
 
 	private openFolderWorkspaceSupportContext: IContextKey<boolean>;
@@ -49,7 +48,6 @@ export class WorkbenchContextKeysHandler extends Disposable {
 	private virtualWorkspaceContext: IContextKey<string>;
 	private workspaceHasVirtualContentContext: IContextKey<boolean>;
 	private temporaryWorkspaceContext: IContextKey<boolean>;
-	private isSessionsWindowContext: IContextKey<boolean>;
 	private inAutomationContext: IContextKey<boolean>;
 
 	private inZenModeContext: IContextKey<boolean>;
@@ -58,9 +56,6 @@ export class WorkbenchContextKeysHandler extends Disposable {
 	private isMainEditorCenteredLayoutContext: IContextKey<boolean>;
 	private sideBarVisibleContext: IContextKey<boolean>;
 	private mainEditorAreaVisibleContext: IContextKey<boolean>;
-	private chatPartEnabledContext: IContextKey<boolean>;
-	private chatPartVisibleContext: IContextKey<boolean>;
-	private editorAreaHiddenByChatContext: IContextKey<boolean>;
 	private panelPositionContext: IContextKey<string>;
 	private panelVisibleContext: IContextKey<boolean>;
 	private panelAlignmentContext: IContextKey<string>;
@@ -102,8 +97,6 @@ export class WorkbenchContextKeysHandler extends Disposable {
 		this.virtualWorkspaceContext = VirtualWorkspaceContext.bindTo(this.contextKeyService);
 		this.workspaceHasVirtualContentContext = WorkspaceHasVirtualContentContext.bindTo(this.contextKeyService);
 		this.temporaryWorkspaceContext = TemporaryWorkspaceContext.bindTo(this.contextKeyService);
-		this.isSessionsWindowContext = IsSessionsWindowContext.bindTo(this.contextKeyService);
-		this.isSessionsWindowContext.set(this.environmentService.isSessionsWindow);
 		this.updateWorkspaceContextKeys();
 
 		// Capabilities
@@ -143,9 +136,6 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
 		this.workbenchScopeContext = WorkbenchScopeContext.bindTo(this.contextKeyService);
 		this.updateWorkbenchScopeContextKey();
-
-		this.workbenchModeContext = WorkbenchModeContext.bindTo(this.contextKeyService);
-		this.updateWorkbenchModeContextKey();
 
 		// Workspace Folder Count
 		this.workspaceFolderCountContext = WorkspaceFolderCountContext.bindTo(this.contextKeyService);
@@ -191,14 +181,7 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
 		// Editor Area
 		this.mainEditorAreaVisibleContext = MainEditorAreaVisibleContext.bindTo(this.contextKeyService);
-		// The chat part joins the layout when the window is created, which can happen after this handler
-		this.chatPartEnabledContext = ChatPartEnabledContext.bindTo(this.contextKeyService);
-		this.chatPartVisibleContext = ChatPartVisibleContext.bindTo(this.contextKeyService);
-		this.editorAreaHiddenByChatContext = EditorAreaHiddenByChatContext.bindTo(this.contextKeyService);
 		this.mainEditorAreaVisibleContext.set(this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
-		this.chatPartEnabledContext.set(this.layoutService.hasChatPart());
-		this.chatPartVisibleContext.set(this.layoutService.isVisible(Parts.CHAT_PART));
-		this.editorAreaHiddenByChatContext.set(this.layoutService.isEditorHiddenByChat());
 		this.editorTabsVisibleContext = EditorTabsVisibleContext.bindTo(this.contextKeyService);
 
 		// Sidebar
@@ -251,7 +234,6 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
 		this._register(this.contextService.onDidChangeWorkbenchState(() => this.updateWorkbenchStateContextKey()));
 		this._register(this.contextService.onDidChangeWorkbenchScope(() => this.updateWorkbenchScopeContextKey()));
-		this._register(this.contextService.onDidChangeWorkbenchMode(() => this.updateWorkbenchModeContextKey()));
 		this._register(this.contextService.onDidChangeWorkspaceFolders(() => {
 			this.updateWorkspaceFolderCountContextKey();
 			this.updateWorkspaceContextKeys();
@@ -278,16 +260,10 @@ export class WorkbenchContextKeysHandler extends Disposable {
 		// The layout reads whether the chat part shows from its stored state while it is created, which fires no visibility event
 		this.layoutService.whenRestored.then(() => {
 			this.mainEditorAreaVisibleContext.set(this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
-			this.chatPartEnabledContext.set(this.layoutService.hasChatPart());
-			this.chatPartVisibleContext.set(this.layoutService.isVisible(Parts.CHAT_PART));
-			this.editorAreaHiddenByChatContext.set(this.layoutService.isEditorHiddenByChat());
 		});
-
-		this._register(this.layoutService.onDidChangeChatPartVisibility(visible => this.chatPartVisibleContext.set(visible)));
 
 		this._register(this.layoutService.onDidChangePartVisibility(() => {
 			this.mainEditorAreaVisibleContext.set(this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
-			this.editorAreaHiddenByChatContext.set(this.layoutService.isEditorHiddenByChat());
 			this.panelVisibleContext.set(this.layoutService.isVisible(Parts.PANEL_PART));
 			this.panelMaximizedContext.set(this.layoutService.isPanelMaximized());
 			this.auxiliaryBarVisibleContext.set(this.layoutService.isVisible(Parts.AUXILIARYBAR_PART));
@@ -353,10 +329,6 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
 	private updateWorkbenchScopeContextKey(): void {
 		this.workbenchScopeContext.set(this.contextService.getWorkbenchScope() ? 'workspace' : 'all');
-	}
-
-	private updateWorkbenchModeContextKey(): void {
-		this.workbenchModeContext.set(this.contextService.getWorkbenchMode() === WorkbenchMode.Agents ? 'agents' : 'editor');
 	}
 
 	private updateWorkspaceFolderCountContextKey(): void {

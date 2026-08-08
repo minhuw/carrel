@@ -97,16 +97,6 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
 	'builtin-extensions-dir': { type: 'string' },
 	'shared-data-dir': { type: 'string' },
 	'list-extensions': { type: 'boolean', cat: 'e', description: localize('listExtensions', "List the installed extensions.") },
-<<<<<<< conflict 1 of 1
-%%%%%%% diff from: qprrywmo 1abf91f5 "carrel: delete built-in AI feature trees" (squash destination)
-\\\\\\\        to: pquqwytr 2bcb9f1f "carrel: refresh README screenshot on 1.151.0" (parents of squashed revision)
- 	'agent-plugins-dir': { type: 'string' },
--	'agents-user-data-dir': { type: 'string' },
--	'agents-extensions-dir': { type: 'string' },
-%%%%%%% diff from: xusyomxr 3b04f674 "carrel: remove built-in AI dependencies and build integration" (rebased revision)
-\\\\\\\        to: pquqwytr 0c587ce8 "carrel: refresh README screenshot on 1.151.0" (rebased revision)
-+++++++ selected changes for squash (from rvutuvvn 9038a9f9 "carrel: fix 1.151 port leftovers 0.2.0")
->>>>>>> conflict 1 of 1 ends
 	'show-versions': { type: 'boolean', cat: 'e', description: localize('showVersions', "Show versions of installed extensions, when using --list-extensions.") },
 	'category': { type: 'string', allowEmptyValue: true, cat: 'e', description: localize('category', "Filters installed extensions by provided category, when using --list-extensions."), args: 'category' },
 	'install-extension': { type: 'string[]', cat: 'e', args: 'ext-id | path', description: localize('installExtension', "Installs or updates an extension. The argument is either an extension id or a path to a VSIX. The identifier of an extension is '${publisher}.${name}'. Use '--force' argument to update to latest version. To install a specific version provide '@${version}'. For example: 'vscode.csharp@1.2.3'.") },

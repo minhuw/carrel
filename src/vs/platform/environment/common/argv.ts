@@ -24,24 +24,6 @@ export interface NativeParsedArgs {
 		};
 	};
 	'serve-web'?: INativeCliOptions;
-<<<<<<< conflict 1 of 2
-%%%%%%% diff from: qprrywmo 1abf91f5 "carrel: delete built-in AI feature trees" (squash destination)
-\\\\\\\        to: pquqwytr 2bcb9f1f "carrel: refresh README screenshot on 1.151.0" (parents of squashed revision)
- 	'agent'?: INativeCliOptions;
--	chat?: {
--		_: string[];
--		'add-file'?: string[];
--		mode?: string;
--		maximize?: boolean;
--		'reuse-window'?: boolean;
--		'new-window'?: boolean;
--		profile?: string;
--		help?: boolean;
--	};
-%%%%%%% diff from: xusyomxr 3b04f674 "carrel: remove built-in AI dependencies and build integration" (rebased revision)
-\\\\\\\        to: pquqwytr 0c587ce8 "carrel: refresh README screenshot on 1.151.0" (rebased revision)
-+++++++ selected changes for squash (from rvutuvvn 9038a9f9 "carrel: fix 1.151 port leftovers 0.2.0")
->>>>>>> conflict 1 of 2 ends
 
 	// arguments
 	_: string[];
@@ -81,16 +63,6 @@ export interface NativeParsedArgs {
 	'extensions-download-dir'?: string;
 	'builtin-extensions-dir'?: string;
 	'shared-data-dir'?: string;
-<<<<<<< conflict 2 of 2
-%%%%%%% diff from: qprrywmo 1abf91f5 "carrel: delete built-in AI feature trees" (squash destination)
-\\\\\\\        to: pquqwytr 2bcb9f1f "carrel: refresh README screenshot on 1.151.0" (parents of squashed revision)
- 	'agent-plugins-dir'?: string;
--	'agents-user-data-dir'?: string;
--	'agents-extensions-dir'?: string;
-%%%%%%% diff from: xusyomxr 3b04f674 "carrel: remove built-in AI dependencies and build integration" (rebased revision)
-\\\\\\\        to: pquqwytr 0c587ce8 "carrel: refresh README screenshot on 1.151.0" (rebased revision)
-+++++++ selected changes for squash (from rvutuvvn 9038a9f9 "carrel: fix 1.151 port leftovers 0.2.0")
->>>>>>> conflict 2 of 2 ends
 	extensionDevelopmentPath?: string[]; // undefined or array of 1 or more local paths or URIs
 	extensionTestsPath?: string; // either a local path or a URI
 	'hidden-window'?: boolean; // only honored together with `extensionTestsPath`

@@ -167,7 +167,6 @@ Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfigurat
 			description: localize('enabled', "Enable/disable navigation breadcrumbs."),
 			type: 'boolean',
 			default: true,
-			agentsWindow: { default: true },
 			layoutOverridable: true
 		},
 		'breadcrumbs.filePath': {

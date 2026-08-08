@@ -71,12 +71,6 @@ update-desktop-database &> /dev/null || :
 update-mime-database %{_datadir}/mime &> /dev/null || :
 
 %postun
-@@COPILOT_LINK_HELPER@@
-
-if [ "$1" = 0 ]; then
-	vscode_copilot_link remove "%{name}" || :
-fi
-
 # Uninstall the desktop entry
 update-desktop-database &> /dev/null || :
 

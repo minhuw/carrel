@@ -359,7 +359,6 @@ const nativeExtensions = [
 ];
 
 const excludedExtensions = [
-	'copilot',
 	'vscode-api-tests',
 	'vscode-colorize-tests',
 	'vscode-colorize-perf-tests',
@@ -574,24 +573,6 @@ export function getSharedExtensionDependencyStream(folder: string, destination: 
 			file.path = path.join(file.cwd, destination, relative);
 			return file;
 		}));
-}
-
-/**
- * Packages the built-in Copilot extension like the other local extensions (see
- * {@link doPackageLocalExtensionsStream}), on its own because the platform Compile jobs build it
- * after preparing it (see `build/azure-pipelines/copilot/builtin-steps.yml`). Its packaged
- * dependencies hold the parts of `node_modules` that Copilot loads at runtime.
- */
-export function packageCopilotExtensionStream(): Stream {
-	const extensionPath = path.join(root, 'extensions', 'copilot');
-	if (!fs.existsSync(extensionPath)) {
-		return Readable.from([]);
-	}
-
-	return minifyExtensionResources(
-		fromLocal(extensionPath, false)
-			.pipe(rename(p => p.dirname = `extensions/copilot/${p.dirname}`))
-	).pipe(util2.setExecutableBit(['**/*.sh']));
 }
 
 export function packageMarketplaceExtensionsStream(forWeb: boolean): Stream {

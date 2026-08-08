@@ -10,7 +10,6 @@ import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../pla
 import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
 import { ResourceContextKey, WorkbenchStateContext } from '../../../common/contextkeys.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { IAgentsModeService } from '../../../services/agentsMode/common/agentsMode.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { CONTEXT_HAS_WORKSPACE_SETTINGS, OPEN_USER_SETTINGS_UI_TITLE } from '../common/preferences.js';
 import { preferencesOpenSettingsIcon } from './preferencesIcons.js';
@@ -37,7 +36,6 @@ export class WorkspaceSettingsAvailabilityContribution extends Disposable implem
 	constructor(
 		@IPreferencesService private readonly preferencesService: IPreferencesService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-		@IAgentsModeService agentsModeService: IAgentsModeService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 	) {
 		super();
@@ -48,9 +46,6 @@ export class WorkspaceSettingsAvailabilityContribution extends Disposable implem
 		this._register(workspaceContextService.onDidChangeWorkbenchState(() => this.update()));
 		// Save Workspace As moves the workspace settings to another file in the same workbench state
 		this._register(workspaceContextService.onDidChangeWorkspaceName(() => this.update()));
-		// Leaving Agents mode in a window with a workspace file keeps the workbench state, but the workspace settings come back
-		this._register(agentsModeService.onDidChange(() => this.update()));
-		// Folders mounted in Agents mode bring settings to open
 		this._register(workspaceContextService.onDidChangeWorkspaceFolders(() => this.updateHasWorkspaceSettings()));
 	}
 

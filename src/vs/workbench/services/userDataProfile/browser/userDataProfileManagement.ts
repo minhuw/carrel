@@ -7,6 +7,7 @@ import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { CancellationError } from '../../../../base/common/errors.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { equals } from '../../../../base/common/objects.js';
+import { isEqual } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -20,7 +21,6 @@ import { IUserDataProfile, IUserDataProfileOptions, IUserDataProfilesService, IU
 import { IAnyWorkspaceIdentifier, isEmptyWorkspaceIdentifier, IWorkspaceContextService, toWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
 import { CONFIG_NEW_WINDOW_PROFILE } from '../../../common/configuration.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IAgentsModeService } from '../../agentsMode/common/agentsMode.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
 import { IHostService } from '../../host/browser/host.js';
 import { DidChangeUserDataProfileEvent, IProfileTemplateInfo, IUserDataProfileManagementService, IUserDataProfileService } from '../common/userDataProfile.js';
@@ -41,7 +41,6 @@ export class UserDataProfileManagementService extends Disposable implements IUse
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ILogService private readonly logService: ILogService,
-		@IAgentsModeService private readonly agentsModeService: IAgentsModeService,
 	) {
 		super();
 		this._register(userDataProfileService.onDidChangeCurrentProfile(e => this.onDidChangeCurrentProfile(e)));
@@ -72,17 +71,24 @@ export class UserDataProfileManagementService extends Disposable implements IUse
 		}
 	}
 
-	/**
-	 * An editor window in Agents mode carries the Agents window's workspace file, which must never be associated with
-	 * this window's profile: for profiles the window is identified by its workspace id only.
-	 */
+	/** The Agents window is an empty window whose workspace file is the sessions workspace. */
+	private isAgentSessionsWorkspace(): boolean {
+		const configuration = this.workspaceContextService.getWorkspace().configuration;
+		return !!configuration && isEqual(configuration, this.environmentService.agentSessionsWorkspace);
+	}
+
 	private getWorkspaceIdentifier(): IAnyWorkspaceIdentifier {
-		const workspace = this.workspaceContextService.getWorkspace();
-		return this.agentsModeService.isActive ? { id: workspace.id } : toWorkspaceIdentifier(workspace);
+		if (this.isAgentSessionsWorkspace()) {
+			return { id: this.workspaceContextService.getWorkspace().id };
+		}
+		return toWorkspaceIdentifier(this.workspaceContextService.getWorkspace());
 	}
 
 	private getWorkspaceUri(): URI | undefined {
-		return this.agentsModeService.isActive ? undefined : this.workspaceContextService.getWorkspace().uri;
+		if (this.isAgentSessionsWorkspace()) {
+			return undefined;
+		}
+		return this.workspaceContextService.getWorkspace().uri;
 	}
 
 	private getProfileToUseForCurrentWorkspace(): IUserDataProfile {

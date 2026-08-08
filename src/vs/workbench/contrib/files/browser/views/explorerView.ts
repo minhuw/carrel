@@ -57,7 +57,6 @@ import { AbstractTreePart } from '../../../../../base/browser/ui/tree/abstractTr
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
 import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { IAgentsModeService } from '../../../../services/agentsMode/common/agentsMode.js';
 
 
 function hasExpandedRootChild(tree: WorkbenchCompressibleAsyncDataTree<ExplorerItem | ExplorerItem[], ExplorerItem, FuzzyScore>, treeInput: ExplorerItem[]): boolean {
@@ -244,7 +243,6 @@ export class ExplorerView extends ViewPane implements IExplorerView {
 		@IOpenerService openerService: IOpenerService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IEnvironmentService private readonly environmentService: IEnvironmentService,
-		@IAgentsModeService private readonly agentsModeService: IAgentsModeService
 	) {
 		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
 
@@ -857,7 +855,7 @@ export class ExplorerView extends ViewPane implements IExplorerView {
 		if (this.contextService.getWorkbenchState() === WorkbenchState.FOLDER) {
 			return true;
 		}
-		return roots.length === 1 && this.agentsModeService.isActive;
+		return false;
 	}
 
 	setTreeInput(): Promise<void> {

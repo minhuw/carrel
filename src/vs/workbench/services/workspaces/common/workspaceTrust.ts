@@ -15,13 +15,11 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { IRemoteAuthorityResolverService, ResolverResult } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { getRemoteAuthority } from '../../../../platform/remote/common/remoteHosts.js';
 import { isVirtualResource } from '../../../../platform/workspace/common/virtualWorkspace.js';
-import { AGENT_HOST_SCHEME } from '../../../../platform/agentHost/common/agentHostUri.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { ISingleFolderWorkspaceIdentifier, isSavedWorkspace, isSingleFolderWorkspaceIdentifier, isTemporaryWorkspace, IWorkspace, IWorkspaceContextService, IWorkspaceFolder, toWorkspaceIdentifier, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
 import { WorkspaceTrustRequestOptions, IWorkspaceTrustManagementService, IWorkspaceTrustInfo, IWorkspaceTrustUriInfo, IWorkspaceTrustRequestService, IWorkspaceTrustTransitionParticipant, WorkspaceTrustUriResponse, IWorkspaceTrustEnablementService, ResourceTrustRequestOptions } from '../../../../platform/workspace/common/workspaceTrust.js';
 import { Memento } from '../../../common/memento.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IAgentsModeService } from '../../agentsMode/common/agentsMode.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { isEqualAuthority } from '../../../../base/common/resources.js';
 import { isWeb } from '../../../../base/common/platform.js';
@@ -147,7 +145,6 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 		@IFileService private readonly fileService: IFileService,
 		@ICanonicalUriService private readonly canonicalUriService: ICanonicalUriService,
 		@ILogService private readonly logService: ILogService,
-		@IAgentsModeService private readonly agentsModeService: IAgentsModeService
 	) {
 		super();
 
@@ -236,7 +233,7 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 
 	private normalizeTrustUri(uri: URI): URI {
 		// Match the drive-letter casing used by serialized remote resource URIs.
-		return uri.scheme === AGENT_HOST_SCHEME || uri.scheme === Schemas.vscodeRemote ? URI.parse(uri.toString()) : uri;
+		return uri.scheme === Schemas.vscodeRemote ? URI.parse(uri.toString()) : uri;
 	}
 
 	private async getCanonicalUri(uri: URI): Promise<URI> {
@@ -548,15 +545,15 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 		if (workspace) {
 			// A workspace without folders is trusted like an empty window when it has no workspace file of its own: a temporary
 			// workspace, or an editor window in Agents mode, whose workspace file is the Agents window's
-			return (isTemporaryWorkspace(workspace) || !workspace.configuration || this.agentsModeService.isActive) && workspace.folders.length === 0;
+			return (isTemporaryWorkspace(workspace) || !workspace.configuration) && workspace.folders.length === 0;
 		}
 
 		return false;
 	}
 
 	private isTrustedVirtualResource(uri: URI): boolean {
-		// Network, repository, and agent host resources can carry executable workspace configuration.
-		return isVirtualResource(uri) && !matchesSomeScheme(uri, Schemas.http, Schemas.https, 'vscode-vfs', AGENT_HOST_SCHEME);
+		// Network and repository resources can carry executable workspace configuration.
+		return isVirtualResource(uri) && !matchesSomeScheme(uri, Schemas.http, Schemas.https, 'vscode-vfs');
 	}
 
 	private isTrustedByRemote(uri: URI): boolean {

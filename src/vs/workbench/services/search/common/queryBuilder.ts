@@ -22,7 +22,7 @@ import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uri
 import { IWorkspaceContextService, IWorkspaceFolderData, toWorkspaceFolder, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
 import { IEditorGroupsService } from '../../editor/common/editorGroupsService.js';
 import { IPathService } from '../../path/common/pathService.js';
-import { ExcludeGlobPattern, getExcludes, IAITextQuery, ICommonQueryProps, IFileQuery, IFolderQuery, IPatternInfo, ISearchConfiguration, ITextQuery, ITextSearchPreviewOptions, pathIncludedInQuery, QueryType } from './search.js';
+import { ExcludeGlobPattern, getExcludes, ICommonQueryProps, IFileQuery, IFolderQuery, IPatternInfo, ISearchConfiguration, ITextQuery, ITextSearchPreviewOptions, pathIncludedInQuery, QueryType } from './search.js';
 
 /**
  * One folder to search and a glob expression that should be applied.
@@ -122,15 +122,7 @@ export class QueryBuilder {
 	ignoreGlobCaseForResources(resources: readonly URI[]): boolean {
 		const resourcesToCheck = resources.length ? resources : [URI.from({ scheme: this.pathService.defaultUriScheme, path: '/' })];
 		return resourcesToCheck.every(resource => this.uriIdentityService.extUri.ignorePathCasing(resource));
-	}
 
-	aiText(contentPattern: string, folderResources?: uri[], options: ITextQueryBuilderOptions = {}): IAITextQuery {
-		const commonQuery = this.commonQuery(folderResources?.map(toWorkspaceFolder), options);
-		return {
-			...commonQuery,
-			type: QueryType.aiText,
-			contentPattern,
-		};
 	}
 
 	text(contentPattern: IPatternInfo, folderResources?: uri[], options: ITextQueryBuilderOptions = {}): ITextQuery {

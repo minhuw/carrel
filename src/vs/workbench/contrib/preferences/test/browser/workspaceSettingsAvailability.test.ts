@@ -18,7 +18,6 @@ import { INotificationHandle, INotificationService, NotificationMessage } from '
 import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
 import { IURLService } from '../../../../../platform/url/common/url.js';
 import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, toWorkspaceFolder, WorkbenchState, Workspace } from '../../../../../platform/workspace/common/workspace.js';
-import { IAgentsModeService } from '../../../../services/agentsMode/common/agentsMode.js';
 import { IJSONEditingService } from '../../../../services/configuration/common/jsonEditing.js';
 import { TestJSONEditingService } from '../../../../services/configuration/test/common/testServices.js';
 import { PreferencesService } from '../../../../services/preferences/browser/preferencesService.js';
@@ -34,7 +33,6 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 
 	test('registers the title button, and shows the commands opening workspace settings, only while the workspace has settings to open, as in and out of Agents mode', async () => {
 		const onDidChangeWorkbenchState = disposables.add(new Emitter<WorkbenchState>());
-		const onDidChangeAgentsMode = disposables.add(new Emitter<boolean>());
 		const onDidChangeWorkspaceFolders = disposables.add(new Emitter<IWorkspaceFoldersChangeEvent>());
 		const onDidChangeWorkspaceName = disposables.add(new Emitter<void>());
 		const createWorkspace = (configuration: URI | null, folders: URI[] = []) => new Workspace('workspace', folders.map(folder => toWorkspaceFolder(folder)), false, configuration, () => false);
@@ -53,7 +51,6 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 		testInstantiationService.stub(IWorkspaceContextService, { getWorkbenchState: () => WorkbenchState.WORKSPACE, getWorkspace: () => workspace, onDidChangeWorkbenchState: onDidChangeWorkbenchState.event, onDidChangeWorkspaceFolders: onDidChangeWorkspaceFolders.event, onDidChangeWorkspaceName: onDidChangeWorkspaceName.event });
 		testInstantiationService.stub(IContextKeyService, contextKeyService);
 		testInstantiationService.stub(INotificationService, new RecordingNotificationService());
-		testInstantiationService.stub(IAgentsModeService, { onDidChange: onDidChangeAgentsMode.event });
 		testInstantiationService.stub(IJSONEditingService, TestJSONEditingService);
 		testInstantiationService.stub(IRemoteAgentService, TestRemoteAgentService);
 		testInstantiationService.stub(ICommandService, TestCommandService);
@@ -85,7 +82,7 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 
 		// Leaving the mode brings the workspace file back
 		workspace = createWorkspace(URI.file('/workspace/test.code-workspace'));
-		onDidChangeAgentsMode.fire(false);
+		onDidChangeWorkspaceName.fire();
 		states.push(registered());
 
 		// Save Workspace As moves the settings to another file, in the same workbench state
@@ -95,7 +92,7 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 
 		// Entering it again takes the file away
 		workspace = createWorkspace(null);
-		onDidChangeAgentsMode.fire(true);
+		onDidChangeWorkspaceName.fire();
 		states.push(registered());
 
 		// A folder mounted in the mode brings settings to open, but not the title button of the workspace file
@@ -107,7 +104,7 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 		states.push(registered());
 
 		workspace = createWorkspace(URI.file('/workspace/test.code-workspace'));
-		onDidChangeAgentsMode.fire(false);
+		onDidChangeWorkspaceName.fire();
 		contribution.dispose();
 		states.push(registered());
 

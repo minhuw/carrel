@@ -14,7 +14,6 @@ import { IWorkbenchEnvironmentService } from '../../../environment/common/enviro
 import { IExtensionService } from '../../../extensions/common/extensions.js';
 import { UserDataProfileManagementService } from '../../browser/userDataProfileManagement.js';
 import { IUserDataProfileService } from '../../common/userDataProfile.js';
-import { IAgentsModeService } from '../../../agentsMode/common/agentsMode.js';
 
 suite('UserDataProfileManagementService', () => {
 
@@ -45,7 +44,6 @@ suite('UserDataProfileManagementService', () => {
 		instantiationService.stub(IWorkspaceContextService, {
 			getWorkspace: () => workspace,
 		});
-		instantiationService.stub(IAgentsModeService, { isActive: agentsModeActive });
 		instantiationService.stub(IWorkbenchEnvironmentService, { remoteAuthority: undefined, agentSessionsWorkspace: agentsWorkspaceFile });
 		instantiationService.stub(IExtensionService, {
 			stopExtensionHosts: async () => true,

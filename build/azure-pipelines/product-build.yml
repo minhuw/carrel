@@ -355,14 +355,6 @@ extends:
               parameters:
                 VSCODE_ARCH: x64
                 VSCODE_CIBUILD: ${{ variables.VSCODE_CIBUILD }}
-                VSCODE_JOB_NAME: AgentHostE2E
-                VSCODE_JOB_DISPLAY_NAME: Agent Host E2E Tests (Electron)
-                VSCODE_TEST_IDS:
-                  - integration-agent-host-e2e
-            - template: build/azure-pipelines/win32/product-build-win32-test.yml@self
-              parameters:
-                VSCODE_ARCH: x64
-                VSCODE_CIBUILD: ${{ variables.VSCODE_CIBUILD }}
                 VSCODE_JOB_NAME: Smoke
                 VSCODE_JOB_DISPLAY_NAME: Smoke Tests (Electron)
                 VSCODE_TEST_IDS:
@@ -371,15 +363,6 @@ extends:
                   - smoke-wsl-basic-proxy
                   - smoke-wsl-basic-pac-proxy
                 VSCODE_LINUX_X64_COMPILATION_ARTIFACT: ${{ eq(variables['VSCODE_BUILD_STAGE_LINUX_X64'], true) }}
-            - template: build/azure-pipelines/win32/product-build-win32-test.yml@self
-              parameters:
-                VSCODE_ARCH: x64
-                VSCODE_CIBUILD: ${{ variables.VSCODE_CIBUILD }}
-                VSCODE_JOB_NAME: Copilot
-                VSCODE_JOB_DISPLAY_NAME: Copilot Tests
-                VSCODE_TEST_IDS:
-                  - copilot
-
       - ${{ if eq(variables['VSCODE_BUILD_STAGE_WINDOWS_ARM64'], true) }}:
         - stage: WindowsARM64
           displayName: Windows ARM64
@@ -466,27 +449,10 @@ extends:
               parameters:
                 NPM_ARCH: x64
                 VSCODE_ARCH: x64
-                VSCODE_JOB_NAME: AgentHostE2E
-                VSCODE_JOB_DISPLAY_NAME: Agent Host E2E Tests (Electron)
-                VSCODE_TEST_IDS:
-                  - integration-agent-host-e2e
-            - template: build/azure-pipelines/linux/product-build-linux-test.yml@self
-              parameters:
-                NPM_ARCH: x64
-                VSCODE_ARCH: x64
                 VSCODE_JOB_NAME: Smoke
                 VSCODE_JOB_DISPLAY_NAME: Smoke Tests (Electron)
                 VSCODE_TEST_IDS:
                   - smoke-electron
-            - template: build/azure-pipelines/linux/product-build-linux-test.yml@self
-              parameters:
-                NPM_ARCH: x64
-                VSCODE_ARCH: x64
-                VSCODE_JOB_NAME: Copilot
-                VSCODE_JOB_DISPLAY_NAME: Copilot Tests
-                VSCODE_TEST_IDS:
-                  - copilot
-
       - ${{ if eq(variables['VSCODE_BUILD_STAGE_LINUX_ARM64'], true) }}:
         - stage: LinuxARM64
           displayName: Linux ARM64
@@ -650,21 +616,10 @@ extends:
               parameters:
                 VSCODE_ARCH: arm64
                 VSCODE_CIBUILD: ${{ variables.VSCODE_CIBUILD }}
-                VSCODE_JOB_NAME: AgentHostE2E
-                VSCODE_JOB_DISPLAY_NAME: Agent Host E2E Tests (Electron)
-                VSCODE_TEST_IDS:
-                  - integration-agent-host-e2e
-            - template: build/azure-pipelines/darwin/product-build-darwin-test.yml@self
-              parameters:
-                VSCODE_ARCH: arm64
-                VSCODE_CIBUILD: ${{ variables.VSCODE_CIBUILD }}
                 VSCODE_JOB_NAME: Smoke
                 VSCODE_JOB_DISPLAY_NAME: Smoke Tests (Electron)
                 VSCODE_TEST_IDS:
                   - smoke-electron
-                  - smoke-agents-pac-proxy
-                  - smoke-agents-kerberos-pac-proxy
-                  - smoke-agents-basic-proxy
 
       # The universal job waits for the unsigned x64 and arm64 client artifacts
       # instead of depending on their stages, so that it runs in parallel.

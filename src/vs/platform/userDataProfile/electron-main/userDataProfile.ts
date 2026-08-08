@@ -16,9 +16,8 @@ import { UserDataProfilesService } from '../node/userDataProfile.js';
 import { IAnyWorkspaceIdentifier, IEmptyWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 import { IStateService } from '../../state/node/state.js';
 import { URI } from '../../../base/common/uri.js';
-import { NativeParsedArgs } from '../../environment/common/argv.js';
 import { env } from '../../../base/common/process.js';
-import { join, resolve } from '../../../base/common/path.js';
+import { join } from '../../../base/common/path.js';
 
 export const IUserDataProfilesMainService = refineServiceDecorator<IUserDataProfilesService, IUserDataProfilesMainService>(IUserDataProfilesService);
 export interface IUserDataProfilesMainService extends IUserDataProfilesService {
@@ -43,7 +42,7 @@ export class UserDataProfilesMainService extends UserDataProfilesService impleme
 		@IProductService productService: IProductService,
 	) {
 		super(stateService, uriIdentityService, environmentService, fileService, logService);
-		this.agentPluginsHome = URI.file(getAgentPluginsPath(environmentService.args, joinPath(environmentService.userHome, productService.dataFolderName)));
+		this.agentPluginsHome = URI.file(getAgentPluginsPath(joinPath(environmentService.userHome, productService.dataFolderName)));
 	}
 
 	protected override createDefaultProfile(): IUserDataProfile {
@@ -71,12 +70,7 @@ export class UserDataProfilesMainService extends UserDataProfilesService impleme
 	}
 }
 
-function getAgentPluginsPath(args: NativeParsedArgs, userHome: URI): string {
-	const cliAgentPluginsDir = args['agent-plugins-dir'];
-	if (cliAgentPluginsDir) {
-		return resolve(cliAgentPluginsDir);
-	}
-
+function getAgentPluginsPath(userHome: URI): string {
 	const vscodeAgentPlugins = env['VSCODE_AGENT_PLUGINS'];
 	if (vscodeAgentPlugins) {
 		return vscodeAgentPlugins;

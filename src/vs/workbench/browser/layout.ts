@@ -12,7 +12,6 @@ import { onDidChangeFullscreen, isFullscreen, isWCOEnabled } from '../../base/br
 import { isWindows, isLinux, isMacintosh, isWeb, isIOS } from '../../base/common/platform.js';
 import { EditorInputCapabilities, GroupIdentifier, isResourceEditorInput, IUntypedEditorInput, pathsToEditors } from '../common/editor.js';
 import { SidebarPart } from './parts/sidebar/sidebarPart.js';
-import type { ChatHostPart } from './parts/chat/chatHostPart.js';
 import { PanelPart } from './parts/panel/panelPart.js';
 import { Position, Parts, PartOpensMaximizedOptions, IWorkbenchLayoutService, positionFromString, positionToString, partOpensMaximizedFromString, PanelAlignment, ActivityBarPosition, LayoutSettings, MULTI_WINDOW_PARTS, SINGLE_WINDOW_PARTS, ZenModeSettings, EditorTabsMode, EditorActionsLocation, shouldShowCustomTitleBar, isHorizontal, isMultiWindowPart, IPartVisibilityChangeEvent, isFloatingTopEdgeExposed, ModernUIDensity, IPartsLayoutState } from '../services/layout/browser/layoutService.js';
 import { isTemporaryWorkspace, IWorkspaceContextService, WorkbenchState } from '../../platform/workspace/common/workspace.js';
@@ -140,7 +139,6 @@ interface IInitialEditorsState {
 }
 
 const COMMAND_CENTER_SETTINGS = [
-	'chat.agentsControl.enabled',
 	'chat.unifiedAgentsBar.enabled',
 	'workbench.navigationControl.enabled',
 	'workbench.experimental.share.enabled',
@@ -1456,7 +1454,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 				(this.getPart(Parts.SIDEBAR_PART) as SidebarPart).focusActivityBar();
 				break;
 			case Parts.CHAT_PART:
-				(this.parts.get(Parts.CHAT_PART) as ChatHostPart | undefined)?.focusContent();
+				(this.parts.get(Parts.CHAT_PART) as { focusContent?: () => void } | undefined)?.focusContent?.();
 				break;
 			case Parts.STATUSBAR_PART:
 				this.statusBarService.getPart(container).focus();
@@ -2405,7 +2403,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		if (endsHiddenByChat) {
 			const chatPart = this.getChatHostPart();
 			if (chatPart) {
-				chatPart.fillsEditorArea = false;
+				(chatPart as unknown as { fillsEditorArea: boolean }).fillsEditorArea = false;
 			}
 		}
 		// The sashes beside it move, and where they meet the panel's depends on what fills the editor area
@@ -3105,7 +3103,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		const hadFocus = this.hasFocus(Parts.EDITOR_PART);
 		this.stateModel.setRuntimeValue(LayoutStateKeys.EDITOR_HIDDEN_BY_CHAT, true);
 		// The chat part, not the last part beside, takes the space the editor area frees
-		chatPart.fillsEditorArea = true;
+		(chatPart as unknown as { fillsEditorArea: boolean }).fillsEditorArea = true;
 		this.setEditorHidden(true);
 		if (hadFocus) {
 			this.focusPart(Parts.CHAT_PART);
@@ -3120,7 +3118,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			this.mainContainer.classList.remove(LayoutClasses.EDITOR_AREA_HIDDEN_BY_CHAT);
 			const chatPart = this.getChatHostPart();
 			if (chatPart) {
-				chatPart.fillsEditorArea = false;
+				(chatPart as unknown as { fillsEditorArea: boolean }).fillsEditorArea = false;
 			}
 		}
 	}
@@ -3131,8 +3129,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		}
 	}
 
-	private getChatHostPart(): ChatHostPart | undefined {
-		return this.chatPartView as ChatHostPart | undefined;
+	private getChatHostPart(): ISerializableView | undefined {
+		return this.chatPartView as ISerializableView | undefined;
 	}
 
 	/** Hides a visible chat part with the editor, such as for a maximized panel, to show it again with the editor. */
@@ -3826,7 +3824,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			// Hidden by the layout for a maximized panel or secondary side bar, it stays hidden only while that restores maximized
 			this.chatPartHiddenByLayout = chatPartLayout.visible && chatPartLayout.hiddenByLayout && (this.isAuxiliaryBarMaximized() || this.isPanelMaximized());
 			this.chatPartHidden = !chatPartLayout.visible || this.chatPartHiddenByLayout;
-			this.getChatHostPart()!.fillsEditorArea = this.isEditorHiddenByChat();
+			(this.getChatHostPart() as unknown as { fillsEditorArea: boolean }).fillsEditorArea = this.isEditorHiddenByChat();
 			chatNode = {
 				type: 'leaf',
 				data: { type: Parts.CHAT_PART },

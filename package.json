@@ -101,8 +101,6 @@
     "core-ci-pr": "pnpm run gulp core-ci-pr",
     "perf": "node scripts/code-perf.js",
     "perf:css": "node .github/skills/auto-perf-optimize/scripts/workbench-css-performance.mts",
-    "perf:chat": "node scripts/chat-simulation/test-chat-perf-regression.js",
-    "perf:chat-leak": "node scripts/chat-simulation/test-chat-mem-leaks.js",
     "copilot:setup": "pnpm -C extensions/copilot run setup",
     "copilot:get_token": "pnpm -C extensions/copilot run get_token",
     "update-build-ts-version": "pnpm add -w -D typescript@npm:@typescript/typescript6@^6.0.2 && pnpm add -w -D @typescript/native@npm:typescript@next && pnpm -C build run typecheck",

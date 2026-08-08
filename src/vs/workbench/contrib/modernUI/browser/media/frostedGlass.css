@@ -62,10 +62,6 @@
 				--modern-ui-glass-background: var(--modern-ui-glass-hover-background);
 			}
 
-			& .agent-feedback-widget-item {
-				--modern-ui-glass-background: color-mix(in srgb, var(--vscode-agentFeedbackEditorWidget-background, var(--vscode-menu-background)) var(--modern-ui-glass-opacity, 92%), transparent);
-				background-color: transparent;
-			}
 
 			/* The material paints the frame above its blur; blurring the card's own border would smear it into the corners. */
 			& .monaco-editor .comment-thread-floating-widget {
@@ -143,10 +139,8 @@
 			& .action-widget,
 			& .monaco-resizable-hover,
 			& .monaco-hover:not(.monaco-resizable-hover > .monaco-hover),
-			& .agent-feedback-widget-item,
 			& .monaco-editor .comment-thread-floating-widget,
 			& .monaco-dialog-modal-block .dialog-shadow,
-			& .spotlight-callout,
 			& .notifications-center,
 			& .notifications-toasts .notification-toast.notification-fade-in-done,
 			&.monaco-reduce-motion .notifications-toasts .notification-toast.notification-fade-in {

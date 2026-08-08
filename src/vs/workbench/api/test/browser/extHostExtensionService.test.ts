@@ -24,7 +24,6 @@ import { IExtensionModule } from '../../common/extHostExtensionActivator.js';
 import { ExtHostExtensionLocks } from '../../common/extHostExtensionLockService.js';
 import { AbstractExtHostExtensionService, IHostUtils } from '../../common/extHostExtensionService.js';
 import { IExtHostInitDataService } from '../../common/extHostInitDataService.js';
-import { IExtHostLanguageModels } from '../../common/extHostLanguageModels.js';
 import { IExtHostLocalizationService } from '../../common/extHostLocalizationService.js';
 import { IExtHostManagedSockets } from '../../common/extHostManagedSockets.js';
 import { IExtHostTerminalService } from '../../common/extHostTerminalService.js';
@@ -144,11 +143,6 @@ suite('ExtHostExtensionService - extension locks on termination', () => {
 			},
 			new class extends mock<IExtHostLocalizationService>() { },
 			new class extends mock<IExtHostManagedSockets>() { },
-			new class extends mock<IExtHostLanguageModels>() {
-				override createLanguageModelAccessInformation() {
-					return { onDidChange: Event.None, canSendRequest: () => undefined };
-				}
-			},
 			new ExtHostExtensionLocks(rpcProtocol, hostUtils),
 		));
 

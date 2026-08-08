@@ -19,11 +19,10 @@ import { IQuickAccessTextEditorContext } from '../../../../../editor/contrib/qui
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IKeyMods, IQuickPick, IQuickPickSeparator } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IVisibleEditorPane } from '../../../../common/editor.js';
+import { IOutline, IOutlineListConfig, IOutlineService, OutlineChangeEvent } from '../../../../services/outline/browser/outline.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService, PreferredGroup, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
-import { IOutline, IOutlineListConfig, IOutlineService, OutlineChangeEvent } from '../../../../services/outline/browser/outline.js';
-import { IChatWidgetService } from '../../../chat/browser/chat.js';
 import { GotoSymbolQuickAccessProvider } from '../../browser/quickaccess/gotoSymbolQuickAccess.js';
 
 class TestGotoSymbolQuickAccessProvider extends GotoSymbolQuickAccessProvider {
@@ -73,7 +72,6 @@ suite('GotoSymbolQuickAccessProvider', () => {
 			new class extends mock<ILanguageFeaturesService>() { },
 			outlineService,
 			new class extends mock<IOutlineModelService>() { },
-			new class extends mock<IChatWidgetService>() { },
 			editorGroupService,
 		);
 

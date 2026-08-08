@@ -1244,9 +1244,6 @@ export class Model implements IRepositoryResolver, IBranchProtectionProviderRegi
 		}
 
 		// Allow opening repositories in an agent-managed workspace
-		if (workspace.isAgentManaged) {
-			return false;
-		}
 
 		const workspaceFolders = workspace.workspaceFolders
 			.filter(folder => folder.uri.scheme === 'file');

@@ -53,11 +53,7 @@ export const enum AccessibilityVerbositySettingId {
 	MergeEditor = 'accessibility.verbosity.mergeEditor',
 	Chat = 'accessibility.verbosity.panelChat',
 	CustomizationMigrations = 'accessibility.verbosity.customizationMigrations',
-	McpServerConfiguration = 'accessibility.verbosity.mcpServerConfiguration',
-	CustomizationDiscovery = 'accessibility.verbosity.customizationDiscovery',
-	AppearanceCustomization = 'accessibility.verbosity.appearanceCustomization',
 	Remotes = 'accessibility.verbosity.remotes',
-	InlineChat = 'accessibility.verbosity.inlineChat',
 	TerminalInlineChat = 'accessibility.verbosity.terminalChat',
 	TerminalChatOutput = 'accessibility.verbosity.terminalChatOutput',
 	InlineCompletions = 'accessibility.verbosity.inlineCompletions',
@@ -92,10 +88,7 @@ export const enum AccessibilityVerbositySettingId {
 	ConnectionDiagnostics = 'accessibility.verbosity.connectionDiagnostics',
 	SessionPorts = 'accessibility.verbosity.sessionPorts',
 	BrowserElementCommenting = 'accessibility.verbosity.browserElementCommenting',
-	ScreenshotTool = 'accessibility.verbosity.screenshotTool',
-	ChatPetAchievements = 'accessibility.verbosity.chatPetAchievements',
-	ChatPetJumpGame = 'accessibility.verbosity.chatPetJumpGame',
-	ChatPlanNudge = 'accessibility.verbosity.chatPlanNudge'
+	ScreenshotTool = 'accessibility.verbosity.screenshotTool'
 }
 
 const baseVerbosityProperty: IConfigurationPropertySchema = {
@@ -176,24 +169,8 @@ const configuration: IConfigurationNode = {
 			description: localize('verbosity.customizationMigrations.description', "Provide information about how to access accessibility help for the customization migration checklist."),
 			...baseVerbosityProperty
 		},
-		[AccessibilityVerbositySettingId.McpServerConfiguration]: {
-			description: localize('verbosity.mcpServerConfiguration.description', "Provide information about how to access accessibility help when an MCP server configuration form is focused."),
-			...baseVerbosityProperty
-		},
-		[AccessibilityVerbositySettingId.CustomizationDiscovery]: {
-			description: localize('verbosity.customizationDiscovery.description', "Provide information about how to access accessibility help when discovering customizations."),
-			...baseVerbosityProperty
-		},
-		[AccessibilityVerbositySettingId.AppearanceCustomization]: {
-			description: localize('verbosity.appearanceCustomization.description', "Provide information about how to access accessibility help when the appearance customization flyout is focused."),
-			...baseVerbosityProperty
-		},
 		[AccessibilityVerbositySettingId.Remotes]: {
 			description: localize('verbosity.remotes.description', "Provide information about how to access accessibility help when managing remotes."),
-			...baseVerbosityProperty
-		},
-		[AccessibilityVerbositySettingId.InlineChat]: {
-			description: localize('verbosity.interactiveEditor.description', 'Provide information about how to access the inline editor chat accessibility help menu and alert with hints that describe how to use the feature when the input is focused.'),
 			...baseVerbosityProperty
 		},
 		[AccessibilityVerbositySettingId.TerminalChatOutput]: {
@@ -331,18 +308,6 @@ const configuration: IConfigurationNode = {
 		},
 		[AccessibilityVerbositySettingId.ScreenshotTool]: {
 			description: localize('verbosity.screenshotTool', "Provide information about how to access the screenshot tool accessibility help when the screenshot tool opens."),
-			...baseVerbosityProperty
-		},
-		[AccessibilityVerbositySettingId.ChatPetAchievements]: {
-			description: localize('verbosity.chatPetAchievements', 'Provide information about how to access chat pet achievements accessibility help when the Achievements modal is focused.'),
-			...baseVerbosityProperty
-		},
-		[AccessibilityVerbositySettingId.ChatPlanNudge]: {
-			description: localize('verbosity.chatPlanNudge', 'Provide information about how to access the Copilot plan suggestion accessibility help menu when a suggestion is focused.'),
-			...baseVerbosityProperty
-		},
-		[AccessibilityVerbositySettingId.ChatPetJumpGame]: {
-			description: localize('verbosity.chatPetJumpGame', "Provide information about how to access accessibility help when Blobby's jump game is focused."),
 			...baseVerbosityProperty
 		},
 		'accessibility.signalOptions.volume': {

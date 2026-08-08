@@ -13,10 +13,6 @@ import { ColorThemeData } from '../../../services/themes/common/colorThemeData.j
 import { registerColors as registerTerminalAnsiColors } from '../../../contrib/terminal/common/terminalColorRegistry.js';
 
 // Register shared product tokens before generating and caching any fixture theme CSS.
-import '../../../common/agentsColors.js';
-import '../../../common/agentsSizes.js';
-import '../../../contrib/chat/browser/widget/input/modelPicker/modelPickerColors.js';
-import '../../../contrib/welcomeGettingStarted/browser/gettingStartedColors.js';
 
 // Production registers the terminal ANSI palette from the terminal contribution, which fixtures don't load.
 registerTerminalAnsiColors();

@@ -90,6 +90,11 @@
 	color: var(--vscode-surface-foreground);
 }
 
+/* Panel welcome titles keep the workbench foreground; side bars theme theirs with the side bar. */
+.monaco-workbench.floating-panels .part.panel .chat-welcome-view-title {
+	color: var(--vscode-foreground);
+}
+
 /* When a horizontal panel spans beneath the primary side bar, its trailing edge can meet
  * the right activity bar directly. Supply the gap that the rail cannot add without also
  * separating it from the side bar above. An outer panel edge keeps its perimeter gutter. */

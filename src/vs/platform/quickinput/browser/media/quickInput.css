@@ -9,8 +9,14 @@
 	z-index: 2550;
 	left: 50%;
 	-webkit-app-region: no-drag;
-	border-radius: var(--vscode-cornerRadius-xLarge);
+	/* Carrel: reference quick input corners are 8px, not the stock 12px xLarge */
+	border-radius: var(--vscode-cornerRadius-large);
 	box-shadow: var(--vscode-shadow-xl);
+}
+
+/* The Agents window retains the upstream xLarge quick-input corners. */
+.agent-sessions-workbench .quick-input-widget {
+	border-radius: var(--vscode-cornerRadius-xLarge);
 }
 
 .modern-ui.monaco-enable-motion .quick-input-widget:not(.quick-input-widget-overlay) {
@@ -159,7 +165,8 @@
 .quick-input-header {
 	cursor: grab;
 	display: flex;
-	padding: 6px 6px 4px 6px;
+	/* Carrel: measured Cursor custom header padding 4px top/bottom (R10 audit) */
+	padding: 4px 6px;
 }
 
 .quick-input-widget .quick-input-filter .monaco-inputbox {
@@ -262,11 +269,14 @@
 .quick-input-list .monaco-list {
 	overflow: hidden;
 	max-height: calc(20 * 22px);
-	padding-bottom: 7px;
+	/* Carrel: measured Cursor list padding-bottom 5px (R10 audit; tree list already 5px) */
+	padding-bottom: 5px;
 }
 
+/* Carrel: measured Cursor custom scrollable padding 0; row inset comes
+   from the row margin below instead (R10 audit, coherent set). */
 .quick-input-list .monaco-scrollable-element {
-	padding: 0px 6px;
+	padding: 0;
 }
 
 .quick-input-list .quick-input-list-entry {
@@ -283,8 +293,28 @@
 	border-top-style: solid;
 }
 
+/* Carrel: measured Cursor custom entry side padding 2px for standard
+   entries (R10 audit); custom-rendered entries keep the base padding. */
+.quick-input-list .quick-input-list-entry:not(.custom-rendered-dom) {
+	padding-left: 2px;
+	padding-right: 2px;
+}
+
+/* Carrel: measured Cursor custom focused-row treatment — 6px radius with
+   a 5px row inset (margin 0 5px, width calc(100% - 10px)) so the
+   selection/highlight pill floats inside the widget (R10 audit). */
 .quick-input-list .monaco-list-row {
-	border-radius: 3px;
+	border-radius: 6px;
+	margin: 0 5px !important;
+	width: calc(100% - 10px) !important;
+}
+
+/* Carrel: measured Cursor custom input text side padding 7px (R10 audit);
+   vertical padding stays with the inputbox base (4px). */
+.quick-input-widget .monaco-inputbox > .ibwrapper > .input,
+.quick-input-widget .monaco-inputbox > .ibwrapper > .mirror {
+	padding-left: 7px;
+	padding-right: 7px;
 }
 
 .quick-input-list .monaco-list-row[data-index="0"] .quick-input-list-entry.quick-input-list-separator-border {

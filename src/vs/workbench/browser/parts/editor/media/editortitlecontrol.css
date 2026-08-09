@@ -5,6 +5,17 @@
 
 /* Breadcrumbs (below multiple editor tabs) */
 
+/* Carrel: measured Cursor below-tabs container is 32px tall with 6px
+   vertical padding (border-box) around the 22px control (R10 audit).
+   Runtime probe before this rule: Carrel container measured 22px tall
+   with 0 padding, so the row sat 10px tighter than measured. */
+.monaco-workbench .part.editor > .content .editor-group-container > .title .breadcrumbs-below-tabs {
+	height: 32px;
+	padding: 6px 0;
+	box-sizing: border-box;
+	width: 100%;
+}
+
 .monaco-workbench .part.editor > .content .editor-group-container > .title .breadcrumbs-below-tabs .breadcrumbs-control {
 	flex: 1 100%;
 	height: 22px;

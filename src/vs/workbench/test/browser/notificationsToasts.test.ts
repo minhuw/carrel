@@ -133,15 +133,15 @@ suite('NotificationsToasts', () => {
 		const regularWorkbench = geometry();
 
 		assert.deepStrictEqual({ absent, docked, largerDocked, left, top, wide, wideAbsent, dockedAgain, regularWorkbench }, {
-			absent: { left: 5, right: 3, listWidth: 374, buttonClickable: false },
-			docked: { left: 5, right: 37, listWidth: 340, buttonClickable: true },
-			largerDocked: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
-			left: { left: 3, right: 57, listWidth: 322, buttonClickable: true },
-			top: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
-			wide: { left: 287, right: 55, listWidth: 450, buttonClickable: true },
-			wideAbsent: { left: 339, right: 3, listWidth: 450, buttonClickable: true },
-			dockedAgain: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
-			regularWorkbench: { left: 5, right: 3, listWidth: 374, buttonClickable: false },
+			absent: { left: 35, right: 3, listWidth: 340, buttonClickable: false },
+			docked: { left: 1, right: 37, listWidth: 340, buttonClickable: true },
+			largerDocked: { left: 1, right: 55, listWidth: 322, buttonClickable: true },
+			left: { left: 3, right: 53, listWidth: 322, buttonClickable: true },
+			top: { left: 1, right: 55, listWidth: 322, buttonClickable: true },
+			wide: { left: 393, right: 55, listWidth: 340, buttonClickable: true },
+			wideAbsent: { left: 445, right: 3, listWidth: 340, buttonClickable: true },
+			dockedAgain: { left: 1, right: 55, listWidth: 322, buttonClickable: true },
+			regularWorkbench: { left: 35, right: 3, listWidth: 340, buttonClickable: false },
 		});
 	});
 

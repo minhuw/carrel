@@ -121,6 +121,9 @@ interface IPendingStatusbarEntry {
 
 class StatusbarPart extends Part implements IStatusbarEntryContainer {
 
+	// Carrel: 22px, measured from the downloaded Cursor-family bundle
+	// (`.part.statusbar{height:22px}`); keep in sync with
+	// `.part.statusbar` height in media/statusbarpart.css.
 	static readonly HEIGHT = 22;
 
 	/**

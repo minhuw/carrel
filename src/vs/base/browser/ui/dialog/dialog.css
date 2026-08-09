@@ -17,7 +17,8 @@
 }
 
 .monaco-dialog-modal-block.dimmed {
-	background: rgba(0, 0, 0, 0.5);
+	/* Carrel: measured Cursor dimmed backdrop rgba(0,0,0,.3) (R10 audit; was .5). */
+	background: rgba(0, 0, 0, 0.3);
 }
 
 /** Dialog: Container */
@@ -25,11 +26,12 @@
 	display: flex;
 	flex-direction: column-reverse;
 	width: min-content;
-	min-width: 480px;
+	/* Carrel: measured Cursor dialog min-width 500px and padding 10px (R10 audit) */
+	min-width: 500px;
 	max-width: 90vw;
 	max-height: 90vh;
 	min-height: 75px;
-	padding: 8px;
+	padding: 10px;
 	transform: translate3d(0px, 0px, 0px);
 	border-radius: var(--vscode-cornerRadius-xLarge);
 	box-shadow: var(--vscode-shadow-xl);
@@ -41,7 +43,8 @@
 
 /** Dialog: Title Actions Row */
 .monaco-dialog-box .dialog-toolbar-row {
-	height: 20px;
+	/* Carrel: measured Cursor toolbar row height 22px (R10 audit; was 20px) */
+	height: 22px;
 	padding-bottom: 4px;
 }
 

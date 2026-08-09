@@ -44,7 +44,6 @@ import { INotificationService } from '../../../../platform/notification/common/n
 import { Link } from '../../../../platform/opener/browser/link.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
 import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
 import { firstSessionDateStorageKey, ITelemetryService, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
 import { getTelemetryLevel } from '../../../../platform/telemetry/common/telemetryUtils.js';
@@ -191,7 +190,6 @@ export class GettingStartedPage extends EditorPane {
 		@INotificationService private readonly notificationService: INotificationService,
 		@IEditorGroupsService private readonly groupsService: IEditorGroupsService,
 		@IContextKeyService contextService: IContextKeyService,
-		@IQuickInputService private quickInputService: IQuickInputService,
 		@IWorkspacesService private readonly workspacesService: IWorkspacesService,
 		@ILabelService private readonly labelService: ILabelService,
 		@IHostService private readonly hostService: IHostService,
@@ -221,12 +219,14 @@ export class GettingStartedPage extends EditorPane {
 		this.contextService = this._register(contextService.createScoped(this.container));
 		inWelcomeContext.bindTo(this.contextService).set(true);
 
-		this.gettingStartedCategories = this.gettingStartedService.getWalkthroughs();
+		// Carrel: the Welcome page does not offer walkthroughs; keep the
+		// category list empty so the page renders Start and Recent only.
+		this.gettingStartedCategories = [];
 
 		this._register(this.dispatchListeners);
 
 		const rerender = () => {
-			this.gettingStartedCategories = this.gettingStartedService.getWalkthroughs();
+			this.gettingStartedCategories = [];
 			if (this.currentWalkthrough) {
 				const existingSteps = this.currentWalkthrough.steps.map(step => step.id);
 				const newCategory = this.gettingStartedCategories.find(category => this.currentWalkthrough?.id === category.id);
@@ -444,10 +444,6 @@ export class GettingStartedPage extends EditorPane {
 				this.commandService.executeCommand(OpenRecentAction.ID);
 				break;
 			}
-			case 'seeAllWalkthroughs': {
-				await this.openWalkthroughSelector();
-				break;
-			}
 			case 'openFolder': {
 				if (this.contextService.contextMatchesRules(ContextKeyExpr.and(WorkbenchStateContext.isEqualTo('workspace')))) {
 					this.commandService.executeCommand(OpenFolderViaWorkspaceAction.ID);
@@ -537,20 +533,6 @@ export class GettingStartedPage extends EditorPane {
 			this.gettingStartedService.deprogressStep(argument);
 		} else {
 			this.gettingStartedService.progressStep(argument);
-		}
-	}
-
-	private async openWalkthroughSelector() {
-		const selection = await this.quickInputService.pick(this.gettingStartedCategories
-			.filter(c => this.contextService.contextMatchesRules(c.when))
-			.map(x => ({
-				id: x.id,
-				label: x.title,
-				detail: x.description,
-				description: x.source,
-			})), { canPickMany: false, matchOnDescription: true, matchOnDetail: true, title: localize('pickWalkthroughs', "Open Walkthrough...") });
-		if (selection) {
-			this.runDispatchCommand('selectCategory', selection.id);
 		}
 	}
 
@@ -986,7 +968,7 @@ export class GettingStartedPage extends EditorPane {
 			this.currentWalkthrough = this.gettingStartedCategories.find(category => category.id === editorInput.selectedCategory);
 
 			if (!this.currentWalkthrough) {
-				this.gettingStartedCategories = this.gettingStartedService.getWalkthroughs();
+				this.gettingStartedCategories = [];
 				this.currentWalkthrough = this.gettingStartedCategories.find(category => category.id === editorInput.selectedCategory);
 				if (this.currentWalkthrough) {
 					this.buildCategorySlide(editorInput.selectedCategory, editorInput.selectedStep, preserveFocus);
@@ -1234,7 +1216,6 @@ export class GettingStartedPage extends EditorPane {
 				title: localize('walkthroughs', "Walkthroughs"),
 				klass: 'getting-started',
 				limit: 5,
-				footer: $('span.button-link.see-all-walkthroughs', { 'x-dispatch': 'seeAllWalkthroughs', 'tabindex': 0 }, localize('showAll', "More...")),
 				renderElement: renderGetttingStaredWalkthrough,
 				rankElement: rankWalkthrough,
 				contextService: this.contextService,

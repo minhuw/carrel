@@ -50,9 +50,20 @@ export interface ICompositeBar {
 	isPinned(compositeId: string): boolean;
 
 	/**
+	 * Carrel: find out if a composite is shown in the composite bar. Composites
+	 * gated off (by `when`/`hideIfEmpty`) are not, so they cannot be pinned into it.
+	 */
+	isVisible(compositeId: string): boolean;
+
+	/**
 	 * Get pinned composite ids in the composite bar.
 	 */
 	getPinnedCompositeIds(): string[];
+
+	/**
+	 * Carrel: get the id of the currently active composite, if any.
+	 */
+	getActiveCompositeId(): string | undefined;
 
 	/**
 	 * Returns if badges are enabled for that specified composite.
@@ -243,6 +254,9 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 		this.container.setAttribute('role', role);
 		if (this.options.hasPopup) {
 			this.container.setAttribute('aria-haspopup', 'true');
+			// Carrel: popover triggers start collapsed; the view switcher flips
+			// this (and aria-controls) truthfully while its popover is open.
+			this.container.setAttribute('aria-expanded', 'false');
 		}
 
 		// Try hard to prevent keyboard only focus feedback when using mouse

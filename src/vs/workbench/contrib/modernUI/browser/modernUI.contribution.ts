@@ -176,11 +176,20 @@ export class ModernUIContribution extends Disposable implements IWorkbenchContri
 	}
 
 	private getLayoutAffectingState(): string {
-		if (!this.isEnabled() || !this.hasLayoutAffectingModule) {
+		if (!this.hasLayoutAffectingModule) {
 			return 'disabled';
 		}
 
-		return `${this.isCompact() ? ModernUIDensity.Compact : ModernUIDensity.Default}/${this.useConnectedEditorTabs() ? ModernUIEditorTabStyle.Connected : ModernUIEditorTabStyle.Pill}`;
+		const enabled = this.isEnabled();
+		const connected = this.useConnectedEditorTabs();
+		// Carrel: connected editor tabs apply independently of the global
+		// Modern UI toggle, so they are layout-affecting even while the
+		// experiment itself is off.
+		if (!enabled && !connected) {
+			return 'disabled';
+		}
+
+		return `${enabled ? 'on' : 'off'}/${enabled && this.isCompact() ? ModernUIDensity.Compact : ModernUIDensity.Default}/${connected ? ModernUIEditorTabStyle.Connected : ModernUIEditorTabStyle.Pill}`;
 	}
 
 	private update(): void {
@@ -198,8 +207,13 @@ export class ModernUIContribution extends Disposable implements IWorkbenchContri
 	private applyTo(container: HTMLElement, enabled: boolean, compact: boolean, useUppercaseViewHeaders: boolean): void {
 		container.classList.toggle(MODERN_UI_CLASS, enabled);
 		container.classList.toggle(MODERN_UI_COMPACT_CLASS, compact);
-		container.classList.toggle(MODERN_UI_TABS_CLASS, enabled);
-		container.classList.toggle(CONNECTED_EDITOR_TABS_CLASS, enabled && this.useConnectedEditorTabs());
+		// Carrel: the tab classes are separable from the global Modern UI
+		// class. Connected tabs (opt-in tab style) render without the
+		// floating-frame/rounded-corner chrome that `.modern-ui` carries;
+		// all connected-tab CSS and JS key off these two classes only.
+		const connected = this.useConnectedEditorTabs();
+		container.classList.toggle(MODERN_UI_TABS_CLASS, enabled || connected);
+		container.classList.toggle(CONNECTED_EDITOR_TABS_CLASS, connected);
 		container.classList.toggle(MODERN_UI_NOTIFICATIONS_DIALOGS_CLASS, enabled);
 		container.classList.toggle(MODERN_UI_UPPERCASE_VIEW_HEADERS_CLASS, useUppercaseViewHeaders);
 	}

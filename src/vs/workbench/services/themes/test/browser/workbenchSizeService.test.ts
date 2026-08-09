@@ -127,6 +127,10 @@ suite('WorkbenchSizeService', () => {
 			const palette = append(root, $('.quick-input-widget'));
 			return [button.element, input.element, dialog, palette].map(element => getWindow(element).getComputedStyle(element).borderRadius);
 		});
+		// Carrel (R10 audit, matrix #114): the base inputbox radius is the
+		// xSmall token (2px in baseSizes for all themes), matching the measured
+		// Cursor input radius; buttons stay 4px. In the `modern-ui` window the
+		// rounded-corners module maps inputs to the small tier (4px) instead.
 		assert.deepStrictEqual({
 			warnings: log.warnings.length,
 			stillRegistered: Object.keys(removed).filter(id => service.getSize(id, theme) !== undefined),
@@ -134,7 +138,7 @@ suite('WorkbenchSizeService', () => {
 			widgets,
 		}, {
 			warnings: 8, stillRegistered: [], panels: 0,
-			widgets: [['4px', '4px', '8px', '8px'], ['4px', '4px', '12px', '12px']],
+			widgets: [['4px', '4px', '8px', '8px'], ['4px', '2px', '12px', '12px']],
 		});
 	});
 

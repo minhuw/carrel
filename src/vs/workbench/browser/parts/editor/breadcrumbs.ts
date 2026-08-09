@@ -166,6 +166,9 @@ Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfigurat
 		'breadcrumbs.enabled': {
 			description: localize('enabled', "Enable/disable navigation breadcrumbs."),
 			type: 'boolean',
+			// Carrel: on by default (upstream default: true). The compact 22px
+			// breadcrumb row under the connected tabs shows the file path;
+			// users can turn it off.
 			default: true,
 		},
 		'breadcrumbs.filePath': {

@@ -18,10 +18,11 @@ import { getAllWindowsExcludingOffscreen } from '../../windows/electron-main/win
 import { ILogService, LogLevel } from '../../log/common/log.js';
 import { IThemeMainService } from './themeMainService.js';
 
-// These default colors match our default themes
-// editor background color ("Dark Modern", etc...)
-const DEFAULT_BG_LIGHT = '#FFFFFF';
-const DEFAULT_BG_DARK = '#1F1F1F';
+// These default colors match the Carrel themes editor background colors.
+// Carrel Light is the product default, so the cold-start splash is light and
+// must not flash the old dark "Dark Modern" background.
+const DEFAULT_BG_LIGHT = '#FBFBFC';
+const DEFAULT_BG_DARK = '#22262F';
 const DEFAULT_BG_HC_BLACK = '#000000';
 const DEFAULT_BG_HC_LIGHT = '#FFFFFF';
 
@@ -209,7 +210,8 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 	}
 
 	private getStoredBaseTheme(): ThemeTypeSelector {
-		const baseTheme = this.stateService.getItem<ThemeTypeSelector>(THEME_STORAGE_KEY, ThemeTypeSelector.VS_DARK).split(' ')[0];
+		// Carrel Light is the product default, so a missing stored theme resolves to the light base.
+		const baseTheme = this.stateService.getItem<ThemeTypeSelector>(THEME_STORAGE_KEY, ThemeTypeSelector.VS).split(' ')[0];
 		switch (baseTheme) {
 			case ThemeTypeSelector.VS: return ThemeTypeSelector.VS;
 			case ThemeTypeSelector.HC_BLACK: return ThemeTypeSelector.HC_BLACK;

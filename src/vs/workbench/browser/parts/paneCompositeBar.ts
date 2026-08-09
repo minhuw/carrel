@@ -87,11 +87,22 @@ export interface IPaneCompositeBarOptions {
 	readonly orientation: ActionsOrientation;
 	readonly compositeSize: number;
 	readonly overflowActionSize: number;
+
+	/**
+	 * Carrel: size reserved for the always-visible view switcher chevron.
+	 */
+	readonly switcherActionSize?: number;
 	readonly preventLoopNavigation?: boolean;
 	readonly activityHoverOptions: IActivityHoverOptions;
 	readonly fillExtraContextMenuActions: (actions: IAction[], e?: MouseEvent | GestureEvent) => void;
 	readonly transformContextMenuActionsForComposite?: (actions: IAction[], compositeId: string) => IAction[];
 	readonly colors: (theme: IColorTheme) => ICompositeBarColors;
+
+	/**
+	 * Carrel: show an always-visible chevron-down switcher listing all view
+	 * containers with pin toggles at the end of the bar.
+	 */
+	readonly showAllCompositesSwitcher?: boolean;
 }
 
 /**
@@ -221,6 +232,8 @@ export class PaneCompositeBar extends Disposable {
 			dndHandler: this.dndHandler,
 			compositeSize: this.options.compositeSize,
 			overflowActionSize: this.options.overflowActionSize,
+			switcherActionSize: this.options.switcherActionSize,
+			showAllCompositesSwitcher: this.options.showAllCompositesSwitcher,
 			colors: theme => this.options.colors(theme),
 		}));
 	}

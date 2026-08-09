@@ -77,3 +77,35 @@
 	width: 100%;
 	height: 35px;
 }
+
+/*
+ * Carrel: blend the classic left activity bar into the sidebar so the two
+ * read as one surface (Cursor 1.x-style docked chrome). The bar's inline
+ * background (from the `activityBar.background` token) is overridden with
+ * the sidebar token; in all Carrel themes the two tokens already carry the
+ * same value, so this only changes themes where they differ. Scoped to the
+ * default left placement without floating panels, and skipped in high
+ * contrast themes where the stock separation is an accessibility feature.
+ * The top placement renders its composite bar inside the sidebar header
+ * and never uses this element, so it is unaffected.
+ */
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left {
+	background-color: var(--vscode-sideBar-background) !important;
+}
+
+/* Drop the hard 1px seam between the bar and the sidebar in the same
+   configuration; the shared background is the separation now. */
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left.bordered::before {
+	border-right: none;
+}
+
+/* Breathing room below the bottom (Manage) actions, mirroring the inset
+   the active-item pill gives the topmost icon. `box-sizing: border-box`
+   is required: `.content` is sized by `height: 100%` as a content box, so
+   padding alone would overflow the part instead of insetting its
+   children (verified in the live DOM: computed padding without it leaves
+   the bottom item flush). */
+.monaco-workbench:not(.floating-panels) .activitybar.left > .content {
+	box-sizing: border-box;
+	padding-bottom: var(--vscode-spacing-size80, 8px);
+}

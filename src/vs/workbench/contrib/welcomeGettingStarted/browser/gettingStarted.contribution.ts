@@ -7,100 +7,28 @@ import { localize, localize2 } from '../../../../nls.js';
 import { GettingStartedInputSerializer, GettingStartedPage, inWelcomeContext } from './gettingStarted.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
-import { MenuId, registerAction2, Action2 } from '../../../../platform/actions/common/actions.js';
+import { registerAction2, Action2 } from '../../../../platform/actions/common/actions.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
+import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { KeyCode } from '../../../../base/common/keyCodes.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
 import { IWalkthroughsService } from './gettingStartedService.js';
-import { GettingStartedEditorOptions, GettingStartedInput } from './gettingStartedInput.js';
+import { GettingStartedInput } from './gettingStartedInput.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { Extensions as WorkbenchConfigurationExtensions, IConfigurationMigrationRegistry, workbenchConfigurationNodeBase } from '../../../common/configuration.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
+import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { isLinux, isMacintosh, isWindows, OperatingSystem as OS } from '../../../../base/common/platform.js';
 import { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { StartupPageEditorResolverContribution, StartupPageRunnerContribution } from './startupPage.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { GettingStartedAccessibleView } from './gettingStartedAccessibleView.js';
 
 export * as icons from './gettingStartedIcons.js';
-
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.openWalkthrough',
-			title: localize2('miWelcome', 'Welcome'),
-			category: Categories.Help,
-			f1: true,
-			menu: {
-				id: MenuId.MenubarHelpMenu,
-				group: '1_welcome',
-				order: 1,
-			},
-			metadata: {
-				description: localize2('minWelcomeDescription', 'Opens a Walkthrough to help you get started in VS Code.')
-			}
-		});
-	}
-
-	public run(
-		accessor: ServicesAccessor,
-		walkthroughID: string | { category: string; step: string } | undefined,
-		optionsOrToSide: { toSide?: boolean; inactive?: boolean } | boolean | undefined
-	) {
-		const editorService = accessor.get(IEditorService);
-		const commandService = accessor.get(ICommandService);
-
-		const toSide = typeof optionsOrToSide === 'object' ? optionsOrToSide.toSide : optionsOrToSide;
-		const inactive = typeof optionsOrToSide === 'object' ? optionsOrToSide.inactive : false;
-		const activeEditor = editorService.activeEditor;
-
-		if (walkthroughID) {
-			const selectedCategory = typeof walkthroughID === 'string' ? walkthroughID : walkthroughID.category;
-			let selectedStep: string | undefined;
-			if (typeof walkthroughID === 'object' && 'category' in walkthroughID && 'step' in walkthroughID) {
-				selectedStep = `${walkthroughID.category}#${walkthroughID.step}`;
-			} else {
-				selectedStep = undefined;
-			}
-
-			// If the walkthrough is already open just reveal the step
-			if (selectedStep && activeEditor instanceof GettingStartedInput && activeEditor.selectedCategory === selectedCategory) {
-				activeEditor.showWelcome = false;
-				commandService.executeCommand('walkthroughs.selectStep', selectedStep);
-				return;
-			}
-
-			let options: GettingStartedEditorOptions;
-			if (selectedCategory) {
-				// Otherwise open the walkthrough editor with the selected category and step
-				options = { selectedCategory, selectedStep, showWelcome: false, preserveFocus: toSide ?? false, inactive };
-			} else {
-				// Open Welcome page
-				options = { selectedCategory, selectedStep, showWelcome: true, preserveFocus: toSide ?? false, inactive };
-			}
-			editorService.openEditor({
-				resource: GettingStartedInput.RESOURCE,
-				options
-			}, toSide ? SIDE_GROUP : undefined);
-
-		} else {
-			editorService.openEditor({
-				resource: GettingStartedInput.RESOURCE,
-				options: { preserveFocus: toSide ?? false, inactive }
-			}, toSide ? SIDE_GROUP : undefined);
-		}
-	}
-});
 
 Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(GettingStartedInput.ID, GettingStartedInputSerializer);
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
@@ -186,68 +114,6 @@ registerAction2(class extends Action2 {
 	}
 });
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'welcome.showAllWalkthroughs',
-			title: localize2('welcome.showAllWalkthroughs', 'Open Walkthrough...'),
-			category,
-			f1: true,
-			menu: {
-				id: MenuId.MenubarHelpMenu,
-				group: '1_welcome',
-				order: 3,
-			},
-		});
-	}
-
-	private async getQuickPickItems(
-		contextService: IContextKeyService,
-		gettingStartedService: IWalkthroughsService
-	): Promise<IQuickPickItem[]> {
-		const categories = await gettingStartedService.getWalkthroughs();
-		return categories
-			.filter(c => contextService.contextMatchesRules(c.when))
-			.map(x => ({
-				id: x.id,
-				label: x.title,
-				detail: x.description,
-				description: x.source,
-			}));
-	}
-
-	async run(accessor: ServicesAccessor) {
-		const commandService = accessor.get(ICommandService);
-		const contextService = accessor.get(IContextKeyService);
-		const quickInputService = accessor.get(IQuickInputService);
-		const gettingStartedService = accessor.get(IWalkthroughsService);
-		const extensionService = accessor.get(IExtensionService);
-
-		const disposables = new DisposableStore();
-		const quickPick = disposables.add(quickInputService.createQuickPick());
-		quickPick.canSelectMany = false;
-		quickPick.matchOnDescription = true;
-		quickPick.matchOnDetail = true;
-		quickPick.placeholder = localize('pickWalkthroughs', 'Select a walkthrough to open');
-		quickPick.items = await this.getQuickPickItems(contextService, gettingStartedService);
-		quickPick.busy = true;
-		disposables.add(quickPick.onDidAccept(() => {
-			const selection = quickPick.selectedItems[0];
-			if (selection) {
-				commandService.executeCommand('workbench.action.openWalkthrough', selection.id);
-			}
-			quickPick.hide();
-		}));
-		disposables.add(quickPick.onDidHide(() => disposables.dispose()));
-		await extensionService.whenInstalledExtensionsRegistered();
-		disposables.add(gettingStartedService.onDidAddWalkthrough(async () => {
-			quickPick.items = await this.getQuickPickItems(contextService, gettingStartedService);
-		}));
-		quickPick.show();
-		quickPick.busy = false;
-	}
-});
-
 export const WorkspacePlatform = new RawContextKey<'mac' | 'linux' | 'windows' | 'webworker' | undefined>('workspacePlatform', undefined, localize('workspacePlatform', "The platform of the current workspace, which in remote or serverless contexts may be different from the platform of the UI"));
 class WorkspacePlatformContribution {
 
@@ -289,12 +155,6 @@ const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationE
 configurationRegistry.registerConfiguration({
 	...workbenchConfigurationNodeBase,
 	properties: {
-		'workbench.welcomePage.walkthroughs.openOnInstall': {
-			scope: ConfigurationScope.MACHINE,
-			type: 'boolean',
-			default: true,
-			description: localize('workbench.welcomePage.walkthroughs.openOnInstall', "When enabled, an extension's walkthrough will open upon install of the extension.")
-		},
 		'workbench.startupEditor': {
 			'scope': ConfigurationScope.RESOURCE,
 			'type': 'string',
@@ -307,7 +167,9 @@ configurationRegistry.registerConfiguration({
 				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'workbench.startupEditor.welcomePageInEmptyWorkbench' }, "Open the Welcome page when opening an empty workbench."),
 				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'workbench.startupEditor.terminal' }, "Open a new terminal in the editor area."),
 			],
-			'default': 'welcomePage',
+			// Carrel: start with a clean, empty workbench (the watermark cards are
+			// shown instead of the Welcome page).
+			'default': 'none',
 			'description': localize('workbench.startupEditor', "Controls which editor is shown at startup, if none are restored from the previous session."),
 			'experiment': { mode: 'auto' },
 		},

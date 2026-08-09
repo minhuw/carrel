@@ -242,12 +242,6 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 				run: () => this._reopener.reopenWith(primaryEditor.id),
 				hasEditorPicker: true,
 			} : openWithAnotherEditor,
-			chatEnabled ? {
-				action: 'newChatEditor',
-				label: localize('emptyEditorHintActions.newChatEditor', "New Chat Editor"),
-				icon: Codicon.chatSparkle,
-				run: () => this._replaceWithNewChatEditor(),
-			} : undefined,
 		]];
 		return groups.map(group => coalesce(group)).filter(group => group.length > 0);
 	}

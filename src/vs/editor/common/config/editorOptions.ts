@@ -3557,7 +3557,7 @@ class EditorLineHeight extends EditorFloatOption<EditorOption.lineHeight> {
 export interface IEditorMinimapOptions {
 	/**
 	 * Enable the rendering of the minimap.
-	 * Defaults to true.
+	 * Defaults to false in Carrel (upstream: true).
 	 */
 	enabled?: boolean;
 	/**
@@ -3631,7 +3631,10 @@ class EditorMinimap extends BaseEditorOption<EditorOption.minimap, IEditorMinima
 
 	constructor() {
 		const defaults: EditorMinimapOptions = {
-			enabled: true,
+			// Carrel: off by default, matching the measured Cursor classic
+			// minimap registry default (R9 audit matrix). Users can re-enable
+			// via `editor.minimap.enabled`; R2 hide-when-fits still applies.
+			enabled: false,
 			size: 'proportional',
 			side: 'right',
 			showSlider: 'mouseover',

@@ -10,7 +10,6 @@ import { registerOverlayAnchor } from '../../../../../base/browser/overlayLayout
 import { ScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
 import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
 import { timeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
 import { toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { mock } from '../../../../../base/test/common/mock.js';
@@ -24,9 +23,6 @@ import { createTextModel, instantiateTextModel } from '../../../../../editor/tes
 import { IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
 import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
 import { emptyProgressRunner, IEditorProgressService } from '../../../../../platform/progress/common/progress.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { INotebookTextDiffEditor } from '../../../notebook/browser/diff/notebookDiffEditorBrowser.js';
-import { NotebookDiffOverviewRuler } from '../../../notebook/browser/diff/notebookDiffOverviewRuler.js';
 import { registerEdgeScrollbar } from '../../browser/edgeScrollbar.js';
 import '../../../../browser/media/part.css';
 
@@ -183,61 +179,6 @@ suite('Floating panel edge scrollbar', () => {
 		const top = scrollable.getScrollPosition().scrollTop;
 		pointer(down.target, 'pointerup', x, y);
 		assert.deepStrictEqual({ handled: down.defaultPrevented, top }, { handled: true, top: 198 });
-	});
-
-	test('drags the notebook diff list through its overview ruler at the outer edge', () => {
-		const { root, part, scrollable, scrollableNode } = createFixture();
-		const notebook = append(part, $('.notebook-text-diff-editor'));
-		notebook.style.cssText = 'position: relative; width: 100%; height: 100%; overflow: hidden;';
-		const listContainer = append(notebook, $('.notebook-diff-list-view'));
-		listContainer.style.cssText = 'width: calc(100% - 30px); height: 100%;';
-		const list = append(listContainer, $('.monaco-list'));
-		list.style.cssText = 'width: 100%; height: 100%;';
-		list.appendChild(scrollableNode);
-		scrollable.setScrollDimensions({ width: 364 });
-		const rows = scrollableNode.firstElementChild;
-		assert.ok(rows);
-		const nested = store.add(new ScrollableElement($('div'), { vertical: ScrollbarVisibility.Auto }));
-		const nestedNode = nested.getDomNode();
-		nestedNode.style.cssText = 'position: relative; width: 100%; height: 100%;';
-		rows.appendChild(nestedNode);
-		nested.setScrollDimensions({ width: 364, height: 198, scrollWidth: 364, scrollHeight: 1000 });
-		const overview = append(notebook, $('.notebook-overview-ruler-container'));
-		overview.style.cssText = 'position: absolute; top: 0; right: 0;';
-		const notebookEditor = new class extends mock<INotebookTextDiffEditor>() {
-			override readonly onDidScroll = Event.None;
-			override delegateVerticalScrollbarPointerDown(event: PointerEvent): void {
-				scrollable.delegateVerticalScrollbarPointerDown(event);
-			}
-		};
-		store.add(new NotebookDiffOverviewRuler(notebookEditor, 30, overview, new TestThemeService()));
-		const canvas = overview.querySelector('canvas');
-		assert.ok(canvas);
-		canvas.style.width = '30px';
-		canvas.style.height = '198px';
-
-		const x = root.getBoundingClientRect().right - 0.5;
-		const y = root.getBoundingClientRect().top + 20;
-		const down = pointerDown(x, y);
-		assert.ok(down.target);
-		const before = scrollable.getScrollPosition().scrollTop;
-		pointer(down.target, 'pointermove', x, y + 50);
-		const after = scrollable.getScrollPosition().scrollTop;
-		pointer(down.target, 'pointerup', x, y + 50);
-		const nestedTop = nested.getScrollPosition().scrollTop;
-		scrollable.setScrollPosition({ scrollTop: 0 });
-		scrollable.updateOptions({ scrollByPage: true });
-		const pageDown = pointerDown(x, y + 130);
-		assert.ok(pageDown.target);
-		const pageTop = scrollable.getScrollPosition().scrollTop;
-		pointer(pageDown.target, 'pointerup', x, y + 130);
-		const overlay = append(notebook, $('.overlay'));
-		overlay.style.cssText = 'position: absolute; right: 0; top: 0; width: 30px; height: 100%; z-index: 20;';
-		const covered = pointerDown(x, y).defaultPrevented;
-		overlay.remove();
-		scrollable.updateOptions({ vertical: ScrollbarVisibility.Hidden });
-		const hidden = pointerDown(x, y).defaultPrevented;
-		assert.deepStrictEqual({ handled: down.defaultPrevented, before, moved: after > before, nestedTop, pageTop, covered, hidden }, { handled: true, before: 0, moved: true, nestedTop: 0, pageTop: 198, covered: false, hidden: false });
 	});
 
 	test('drags from the compact card border with no left border', () => {

@@ -4,34 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { spy } from 'sinon';
-import { IContextMenuDelegate } from '../../../../../base/browser/contextmenu.js';
-import { $, append, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IAnchor } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { MenuContentAction } from '../../../../../base/browser/ui/menu/menu.js';
-import { SplitView } from '../../../../../base/browser/ui/splitview/splitview.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, isDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { isLinux } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastDeepPartial } from '../../../../../base/test/common/mock.js';
+import { mock } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IContextMenuMenuDelegate, IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IShellLaunchConfig } from '../../../../../platform/terminal/common/terminal.js';
-import { TestColorTheme } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { ResourceLabels } from '../../../../browser/labels.js';
-import { TestTerminalGroupService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { ITerminalConfigurationService, ITerminalEditingService, ITerminalGroup, ITerminalGroupService, ITerminalInstance, ITerminalService } from '../../browser/terminal.js';
-import { ITerminalAppearanceCustomization } from '../../browser/terminalActions.js';
-import { TerminalTabbedView } from '../../browser/terminalTabbedView.js';
-import { getColorClass, getColorStyleContent, getStandardColors } from '../../browser/terminalIcon.js';
-import { TerminalTabList, TerminalTabsAccessibilityProvider } from '../../browser/terminalTabsList.js';
-import { ITerminalConfiguration } from '../../common/terminal.js';
-import '../../browser/media/terminal.css';
+import { ITerminalGroup, ITerminalGroupService, ITerminalInstance } from '../../browser/terminal.js';
+import { TerminalTabsAccessibilityProvider } from '../../browser/terminalTabsList.js';
 
 function createInstance(instanceId: number, title: string, hostLabel?: string): ITerminalInstance {
 	return new class extends mock<ITerminalInstance>() {

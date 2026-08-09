@@ -177,7 +177,10 @@
 	border: 1px solid var(--vscode-commandCenter-border);
 	overflow: hidden;
 	margin: 0 6px;
-	border-radius: var(--vscode-cornerRadius-medium);
+	/* Carrel: full pill radius (Cursor 1.x-style search pill) instead of the
+		upstream rounded-rectangle command launcher; height and max-width are
+		measured from the downloaded Cursor-family bundle (22px / 600px). */
+	border-radius: 999px;
 	height: 22px;
 	width: 38vw;
 	max-width: 600px;
@@ -516,6 +519,10 @@
 	display: flex;
 }
 
+/* Carrel: the Customize Layout menu item stays visible (R10: measured
+   Cursor layoutControl.type default is `both` — menu + toggles). The
+   earlier R6 hide rule was removed so toggles and menu both work. */
+
 .monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .action-toolbar-container .monaco-action-bar .badge {
 	margin-left: 8px;
 	display: flex;
@@ -584,4 +591,69 @@
 .monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .action-toolbar-container .monaco-action-bar .action-item.icon .badge.compact.progress-badge .badge-content::before {
 	width: 12px;
 	height: 12px;
+}
+
+/*
+ * Carrel: left-aligned titlebar actions (sidebar toggle, back/forward),
+ * mirroring the reference design's titlebar row.
+ */
+.monaco-workbench .part.titlebar .carrel-titlebar-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	/* clear the macOS traffic-lights zone (~70px) so the buttons never overlap */
+	margin-left: 70px;
+	-webkit-app-region: no-drag;
+}
+
+.monaco-workbench .part.titlebar .carrel-titlebar-actions .action-label {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 4px;
+	cursor: pointer;
+	opacity: 0.75;
+}
+
+.monaco-workbench .part.titlebar .carrel-titlebar-actions .action-label:hover {
+	opacity: 1;
+	background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+/*
+ * Carrel: compact chrome removes the titlebar part from the layout grid; the
+ * control strip is reparented onto the workbench container as a fixed overlay
+ * inside the 35px traffic-light inset (see titlebarPart.ts).
+ */
+.monaco-workbench .carrel-titlebar-actions.carrel-compact-overlay {
+	position: fixed;
+	top: 0;
+	left: 70px; /* clear the macOS traffic-light zone */
+	z-index: 2500;
+	height: var(--carrel-traffic-lights-offset);
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	margin-left: 0;
+	-webkit-app-region: no-drag;
+}
+
+/* In fullscreen the traffic lights are hidden and the strip has no inset. */
+.monaco-workbench.fullscreen .carrel-titlebar-actions.carrel-compact-overlay {
+	display: none;
+}
+
+/* Disabled back/forward: dimmed and non-interactive until history allows. */
+.monaco-workbench .carrel-titlebar-actions .action-label.disabled,
+.monaco-workbench .carrel-titlebar-actions .action-label[aria-disabled='true'] {
+	opacity: var(--vscode-disabledForeground, 0.4);
+	cursor: default;
+	pointer-events: none;
+}
+
+.monaco-workbench .carrel-titlebar-actions .action-label.disabled:hover,
+.monaco-workbench .carrel-titlebar-actions .action-label[aria-disabled='true']:hover {
+	background-color: transparent;
 }

@@ -66,7 +66,9 @@ type QuickInputOverlayLayoutCorrection = {
 };
 
 export class QuickInputController extends Disposable {
-	private static readonly MAX_WIDTH = 600; // Max total width of quick input widget
+	// Carrel: 580px max quick-input width (measured from the downloaded
+	// Cursor-family bundle: `--quick-input-width:580px`)
+	private static readonly MAX_WIDTH = 580; // Max total width of quick input widget
 
 	private idPrefix: string;
 	private ui: QuickInputUI | undefined;

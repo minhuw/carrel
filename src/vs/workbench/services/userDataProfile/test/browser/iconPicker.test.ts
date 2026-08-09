@@ -289,6 +289,7 @@ suite('Shared IconPicker', () => {
 		const open = radius();
 		harness.hidden.fire({ reason: QuickInputHideReason.Gesture });
 		await result;
-		assert.deepStrictEqual({ open, closed: radius() }, { open: '8px', closed: '12px' });
+		// Carrel: quick input corners are uniformly the large (8px) radius (quickInput.css), so the frame keeps it while closed too
+		assert.deepStrictEqual({ open, closed: radius() }, { open: '8px', closed: '8px' });
 	});
 });

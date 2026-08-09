@@ -17,6 +17,7 @@ import { IMenu, IMenuService, MenuId } from '../../../../platform/actions/common
 import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { TerminalSettingId } from '../../../../platform/terminal/common/terminal.js';
+import { ITerminalAppearanceCustomization } from './terminalActions.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { localize } from '../../../../nls.js';
 import { openContextMenu } from './terminalContextMenu.js';

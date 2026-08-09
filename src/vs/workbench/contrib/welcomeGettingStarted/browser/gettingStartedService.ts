@@ -3,11 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator, IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { Memento } from '../../../common/memento.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { ContextKeyExpr, ContextKeyExpression, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
@@ -19,7 +18,6 @@ import { FileAccess } from '../../../../base/common/network.js';
 import { EXTENSION_INSTALL_DEP_PACK_CONTEXT, EXTENSION_INSTALL_SKIP_WALKTHROUGH_CONTEXT, IExtensionManagementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { walkthroughs } from '../common/gettingStartedContent.js';
-import { IHostService } from '../../../services/host/browser/host.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { ILink, LinkedText, parseLinkedText } from '../../../../base/common/linkedText.js';
 import { walkthroughsExtensionPoint } from './gettingStartedExtensionPoint.js';
@@ -27,16 +25,12 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { dirname } from '../../../../base/common/path.js';
 import { coalesce } from '../../../../base/common/arrays.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { localize } from '../../../../nls.js';
 import { checkGlobFileExists } from '../../../services/extensions/common/workspaceContains.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { asWebviewUri } from '../../webview/common/webview.js';
-import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 import { extensionDefaultIcon } from '../../../services/extensionManagement/common/extensionsIcons.js';
-import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { GettingStartedInput } from './gettingStartedInput.js';
 
 export const HasMultipleNewFileEntries = new RawContextKey<boolean>('hasMultipleNewFileEntries', false);
 
@@ -155,11 +149,7 @@ export class WalkthroughsService extends Disposable implements IWalkthroughsServ
 		@IUserDataSyncEnablementService private readonly userDataSyncEnablementService: IUserDataSyncEnablementService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IExtensionManagementService private readonly extensionManagementService: IExtensionManagementService,
-		@IHostService private readonly hostService: IHostService,
-		@IViewsService private readonly viewsService: IViewsService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
-		@IEditorService private readonly editorService: IEditorService
+		@IViewsService private readonly viewsService: IViewsService
 	) {
 		super();
 
@@ -314,9 +304,7 @@ export class WalkthroughsService extends Disposable implements IWalkthroughsServ
 			return;
 		}
 
-		let sectionToOpen: string | undefined;
-		let sectionToOpenIndex = Math.min(); // '+Infinity';
-		await Promise.all(extension.contributes?.walkthroughs?.map(async (walkthrough, index) => {
+		await Promise.all(extension.contributes?.walkthroughs?.map(async (walkthrough) => {
 			const categoryID = extension.identifier.value + '#' + walkthrough.id;
 
 			const isNewlyInstalled = !this.metadata.get(categoryID);
@@ -328,10 +316,6 @@ export class WalkthroughsService extends Disposable implements IWalkthroughsServ
 				&& this.contextService.contextMatchesRules(ContextKeyExpr.deserialize(walkthrough.when) ?? ContextKeyExpr.true())
 			) {
 				this.sessionInstalledExtensions.delete(extension.identifier.value.toLowerCase());
-				if (index < sectionToOpenIndex && isNewlyInstalled) {
-					sectionToOpen = categoryID;
-					sectionToOpenIndex = index;
-				}
 			}
 
 			const steps = (walkthrough.steps ?? []).map((step, index) => {
@@ -428,30 +412,6 @@ export class WalkthroughsService extends Disposable implements IWalkthroughsServ
 		}));
 
 		this.storageService.store(walkthroughMetadataConfigurationKey, JSON.stringify([...this.metadata.entries()]), StorageScope.PROFILE, StorageTarget.USER);
-
-		const hadLastFoucs = await this.hostService.hadLastFocus();
-		if (hadLastFoucs && sectionToOpen && this.configurationService.getValue<string>('workbench.welcomePage.walkthroughs.openOnInstall')) {
-			type GettingStartedAutoOpenClassification = {
-				owner: 'lramos15';
-				comment: 'When a walkthrough is opened upon extension installation';
-				id: {
-					classification: 'PublicNonPersonalData'; purpose: 'FeatureInsight';
-					owner: 'lramos15';
-					comment: 'Used to understand what walkthroughs are consulted most frequently';
-				};
-			};
-			type GettingStartedAutoOpenEvent = {
-				id: string;
-			};
-			this.telemetryService.publicLog2<GettingStartedAutoOpenEvent, GettingStartedAutoOpenClassification>('gettingStarted.didAutoOpenWalkthrough', { id: sectionToOpen });
-			const activeEditor = this.editorService.activeEditor;
-			if (activeEditor instanceof GettingStartedInput) {
-				this.commandService.executeCommand('workbench.action.keepEditor');
-			}
-			this.commandService.executeCommand('workbench.action.openWalkthrough', sectionToOpen, {
-				inactive: this.layoutService.hasFocus(Parts.EDITOR_PART) // do not steal the active editor away
-			});
-		}
 	}
 
 	private unregisterExtensionWalkthroughContributions(extension: IExtensionDescription) {
@@ -716,49 +676,5 @@ const convertRelativeMediaPathsToWebviewURIs = (basePath: URI, path: string | { 
 	}
 };
 
-
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'resetGettingStartedProgress',
-			category: localize2('developer', "Developer"),
-			title: localize2('resetWelcomePageWalkthroughProgress', "Reset Welcome Page Walkthrough Progress"),
-			f1: true,
-			metadata: {
-				description: localize2('resetGettingStartedProgressDescription', 'Reset the progress of all Walkthrough steps on the Welcome Page to make them appear as if they are being viewed for the first time, providing a fresh start to the getting started experience.'),
-			}
-		});
-	}
-
-	run(accessor: ServicesAccessor) {
-		const gettingStartedService = accessor.get(IWalkthroughsService);
-		const storageService = accessor.get(IStorageService);
-
-		storageService.store(
-			hiddenEntriesConfigurationKey,
-			JSON.stringify([]),
-			StorageScope.PROFILE,
-			StorageTarget.USER);
-
-		storageService.store(
-			walkthroughMetadataConfigurationKey,
-			JSON.stringify([]),
-			StorageScope.PROFILE,
-			StorageTarget.USER);
-
-		const memento = new Memento('gettingStartedService', accessor.get(IStorageService));
-		const record = memento.getMemento(StorageScope.PROFILE, StorageTarget.USER);
-		for (const key in record) {
-			if (Object.prototype.hasOwnProperty.call(record, key)) {
-				try {
-					gettingStartedService.deprogressStep(key);
-				} catch (e) {
-					console.error(e);
-				}
-			}
-		}
-		memento.saveMemento();
-	}
-});
 
 registerSingleton(IWalkthroughsService, WalkthroughsService, InstantiationType.Delayed);

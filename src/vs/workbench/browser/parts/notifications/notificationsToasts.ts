@@ -47,7 +47,8 @@ enum ToastVisibility {
 
 export class NotificationsToasts extends Themable implements INotificationsToastController {
 
-	private static readonly MAX_WIDTH = 450;
+	// Carrel: 340px measured Cursor notifications width (R10 audit; was 450).
+	private static readonly MAX_WIDTH = 340;
 	private static readonly MAX_NOTIFICATIONS = 3;
 
 	private static readonly PURGE_TIMEOUT: { [severity: number]: number } = {

@@ -98,3 +98,56 @@
 	display: inline-block;
 	transform: rotate(180deg);
 }
+
+/*
+ * Carrel: panel tabs as compact rounded pills (reference design) — 22px
+ * items, dimmed inactive labels, and a background pill for the active tab
+ * instead of the stock top-border indicator.
+ *
+ * The visual box stays 22px tall; an absolutely-positioned, transparent
+ * ::after extends the interactive hit area to the 24px a11y minimum without
+ * changing the layout rhythm (no extra margin/height on the item itself).
+ */
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item {
+	position: relative;
+	height: 22px;
+	margin: auto 2px;
+	padding: 0 6px;
+	border-radius: 4px;
+	font-weight: 600;
+}
+
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item::after {
+	content: '';
+	position: absolute;
+	top: -1px;
+	left: 0;
+	right: 0;
+	min-height: 24px;
+	pointer-events: auto;
+}
+
+/* Carrel: token-based keyboard focus indicator for panel tabs. */
+.monaco-workbench .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item:focus {
+	outline: 0 !important;
+}
+
+.monaco-workbench .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item .action-label:focus-visible,
+.monaco-workbench .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item:focus-visible .action-label {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: 1px;
+}
+
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item:not(.checked) .action-label {
+	opacity: 0.67;
+}
+
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.checked {
+	background-color: rgba(127, 127, 127, 0.12);
+}
+
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item .active-item-indicator,
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.checked:not(:focus) .active-item-indicator:before,
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.checked.clicked:focus .active-item-indicator:before {
+	display: none;
+}

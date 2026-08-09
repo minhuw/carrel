@@ -1020,6 +1020,9 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
 			set workspaceFile(value) {
 				throw new errors.ReadonlyError('workspaceFile');
 			},
+			get isAgentManaged() {
+				return !!initData.environment.isSessionsWindow;
+			},
 			get mode() {
 				checkProposedApiEnabled(extension, 'workbenchMode');
 				return typeConverters.WorkbenchMode.to(extHostWorkspace.workbenchMode);

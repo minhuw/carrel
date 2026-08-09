@@ -211,7 +211,8 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 
 						private _renderLabel(labelElement: HTMLElement): void {
 							this._label ??= this._store.add(that._instaService.createInstance(CommandCenterLabel, labelElement, that._hoverDelegate));
-							this._label.update(this._getLabel(), that._windowTitle.folderLocationInfo);
+							// Carrel: the pill always shows only the search text; do not append the folder location.
+							this._label.update(this._getLabel(), undefined);
 						}
 
 						protected override getTooltip() {

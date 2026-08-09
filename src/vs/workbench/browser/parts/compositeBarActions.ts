@@ -55,6 +55,11 @@ export interface ICompositeBar {
 	getPinnedCompositeIds(): string[];
 
 	/**
+	 * Carrel: get the id of the currently active composite, if any.
+	 */
+	getActiveCompositeId(): string | undefined;
+
+	/**
 	 * Returns if badges are enabled for that specified composite.
 	 * @param compositeId The id of the composite to check
 	 */
@@ -243,6 +248,9 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 		this.container.setAttribute('role', role);
 		if (this.options.hasPopup) {
 			this.container.setAttribute('aria-haspopup', 'true');
+			// Carrel: popover triggers start collapsed; the view switcher flips
+			// this (and aria-controls) truthfully while its popover is open.
+			this.container.setAttribute('aria-expanded', 'false');
 		}
 
 		// Try hard to prevent keyboard only focus feedback when using mouse

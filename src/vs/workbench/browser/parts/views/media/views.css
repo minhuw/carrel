@@ -350,14 +350,12 @@
 	display: none;
 }
 
+/* Carrel: measured Cursor panel filter box is 400px max (150px min)
+   without focus-triggered growth (R10 audit). */
 .panel > .title .monaco-action-bar .action-item.viewpane-filter-container {
-	max-width: 200px;
+	max-width: 400px;
 	min-width: 150px;
 	margin-right: 10px;
-}
-
-.panel > .title .monaco-action-bar .action-item.viewpane-filter-container:has(.monaco-inputbox .input:focus, .viewpane-filter-controls :focus) {
-	max-width: 400px;
 }
 
 .pane-body .viewpane-filter-container:not(:empty) {

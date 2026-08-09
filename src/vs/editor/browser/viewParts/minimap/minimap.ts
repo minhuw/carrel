@@ -1801,6 +1801,21 @@ class InnerMinimap extends Disposable {
 	// --- end event handlers
 
 	public render(renderingCtx: IMinimapRenderingContext): void {
+		// Carrel: when the whole file fits in the viewport the minimap has
+		// nothing to navigate to — hide it entirely (the scrollbar remains)
+		// instead of showing a pale slab over short files. The layout width
+		// stays reserved, matching the existing minimap autohide behavior.
+		// Note viewport line numbers are in minimap (sampled) space when
+		// line sampling is active, but sampling only engages for files far
+		// taller than any viewport, so the comparison stays conservative.
+		const fitsInViewport = renderingCtx.viewportStartLineNumber <= 1 && renderingCtx.viewportEndLineNumber >= this._model.getLineCount();
+		this._domNode.setDisplay(fitsInViewport ? 'none' : '');
+		if (fitsInViewport) {
+			this._shadow.setClassName('minimap-shadow-hidden');
+			this._sliderHorizontal.setWidth(0);
+			this._sliderHorizontal.setHeight(0);
+			return;
+		}
 		const renderMinimap = this._model.options.renderMinimap;
 		if (renderMinimap === RenderMinimap.None) {
 			this._shadow.setClassName('minimap-shadow-hidden');

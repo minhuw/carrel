@@ -83,21 +83,21 @@ suite('Folder Location in Window Title and Command Center', () => {
 		assert.strictEqual(count, 0);
 	});
 
-	test('command center label is the folder name at an alternate location regardless of title format and tabs', () => {
+	test('command center label is the search text at an alternate location regardless of title format and tabs', () => {
 		const { title, locationService } = createWindowTitle('constant');
 		locationService.current = createLocation('feature-branch');
 
 		assert.deepStrictEqual(
 			[title.getCommandCenterLabel({ showFileName: false }), title.getCommandCenterLabel({ showFileName: true })],
-			[title.workspaceName, title.workspaceName]);
+			['Search or run command', 'Search or run command']);
 	});
 
-	test('command center label follows the custom title format at the primary location', () => {
+	test('command center label is the search text, not the custom title format, at the primary location', () => {
 		const { title } = createWindowTitle('constant', false);
 
 		assert.deepStrictEqual(
 			{ label: title.getCommandCenterLabel({ showFileName: false }), custom: title.getWindowTitle() },
-			{ label: 'constant', custom: 'constant' });
+			{ label: 'Search or run command', custom: 'constant' });
 	});
 
 	suite('without a location, titles are identical to a default title without ${folderLocation}', () => {
@@ -155,9 +155,13 @@ suite('Folder Location in Window Title and Command Center', () => {
 			test(`default window title and command center label are unchanged for ${name} workspace`, () => {
 				const options = [{}, { dirtyEditor: true }, { profileName: 'Work' }, { dirtyEditor: true, profileName: 'Work' }];
 
+				const rendered = options.map(option => render(defaultWindowTitle, createWorkspace(), option));
 				assert.deepStrictEqual(
-					options.map(option => render(defaultWindowTitle, createWorkspace(), option)),
+					rendered,
 					options.map(option => render(mainDefaultWindowTitle, createWorkspace(), option)));
+				for (const { commandCenter } of rendered) {
+					assert.deepStrictEqual(commandCenter.slice(0, 2), ['Search or run command', 'Search or run command']);
+				}
 			});
 		}
 	});

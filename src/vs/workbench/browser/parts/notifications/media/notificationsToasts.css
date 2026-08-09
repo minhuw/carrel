@@ -36,7 +36,7 @@
 }
 
 .monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast {
-	margin: 4px; /* enables separation and drop shadows around toasts */
+	margin: 6px; /* Carrel: 6px measured Cursor toast spacing (R9 audit); enables separation and drop shadows around toasts */
 	transform: translate3d(0px, 100%, 0px); /* move the notification 50px to the bottom (to prevent bleed through) */
 	opacity: 0; /*  fade the toast in */
 	transition:	transform 300ms ease-out, opacity 300ms ease-out;
@@ -46,12 +46,37 @@
 	box-shadow: var(--vscode-shadow-lg);
 }
 
+/* Base toast/inner radius (4px). Modern UI surfaces keep this tier here and
+   the `--vscode-cornerRadius-large` tier in notificationsDialogs.css. */
 .monaco-workbench > .notifications-toasts .notifications-list-container,
 .monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast,
 .monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast .monaco-scrollable-element,
 .monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast .monaco-list:not(.element-focused):focus:before,
 .monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast .monaco-list-row {
 	border-radius: 4px;
+}
+
+/* Carrel: measured Cursor toast radius 6px in classic mode (R10 audit;
+   base rule grouped container/toast/scrollable/rows at 6px in the measured
+   bundle). Scoped out of Modern UI contexts (`.modern-ui` /
+   `.modern-ui-notifications-dialogs`), where the upstream radius tiers
+   above/in notificationsDialogs.css stay in charge — this keeps the
+   frosted-glass alignment invariant (paint follows host curve) intact in
+   modern UI. */
+.monaco-workbench:not(.modern-ui):not(.modern-ui-notifications-dialogs) > .notifications-toasts .notifications-list-container,
+.monaco-workbench:not(.modern-ui):not(.modern-ui-notifications-dialogs) > .notifications-toasts .notification-toast-container > .notification-toast,
+.monaco-workbench:not(.modern-ui):not(.modern-ui-notifications-dialogs) > .notifications-toasts .notification-toast-container > .notification-toast .monaco-scrollable-element,
+.monaco-workbench:not(.modern-ui):not(.modern-ui-notifications-dialogs) > .notifications-toasts .notification-toast-container > .notification-toast .monaco-list:not(.element-focused):focus:before,
+.monaco-workbench:not(.modern-ui):not(.modern-ui-notifications-dialogs) > .notifications-toasts .notification-toast-container > .notification-toast .monaco-list-row {
+	border-radius: 6px;
+}
+
+/* Carrel: measured Cursor custom toast border removal (R10 audit).
+   Scoped out of high-contrast themes, where the border is a separation
+   affordance and stays, and out of Modern UI contexts, whose surfaces keep
+   their host border (see the frosted-glass alignment test). */
+.monaco-workbench:not(.hc-black):not(.hc-light):not(.modern-ui):not(.modern-ui-notifications-dialogs) > .notifications-toasts .notification-toast-container > .notification-toast {
+	border: none !important;
 }
 
 .monaco-workbench.monaco-reduce-motion > .notifications-toasts .notification-toast-container > .notification-toast {

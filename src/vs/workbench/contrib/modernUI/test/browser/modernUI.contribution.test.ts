@@ -397,6 +397,10 @@ suite('ModernUIContribution', () => {
 		});
 	});
 
+	// Carrel: connected tabs are decoupled from the global Modern UI toggle —
+	// disabling the experiment keeps the tab classes while the style is
+	// 'connected'; switching the style while disabled relayouts; disposal
+	// still removes every class.
 	test('switches connected editor tabs across windows and cleans up on disable and disposal', async () => {
 		const configurationService = new TestConfigurationService({
 			[LayoutSettings.MODERN_UI]: true,
@@ -447,10 +451,10 @@ suite('ModernUIContribution', () => {
 			auxiliaryStartup: { connected: [true, true], modernTabs: [true, true], layoutCount: 0, auxiliaryLayoutCount: 0 },
 			pill: { connected: [false, false], modernTabs: [true, true], layoutCount: 1, auxiliaryLayoutCount: 1 },
 			connected: { connected: [true, true], modernTabs: [true, true], layoutCount: 2, auxiliaryLayoutCount: 2 },
-			disabled: { connected: [false, false], modernTabs: [false, false], layoutCount: 3, auxiliaryLayoutCount: 3 },
-			changedWhileDisabled: { connected: [false, false], modernTabs: [false, false], layoutCount: 3, auxiliaryLayoutCount: 3 },
-			reenabled: { connected: [false, false], modernTabs: [true, true], layoutCount: 4, auxiliaryLayoutCount: 4 },
-			disposed: { connected: [false, false], modernTabs: [false, false], layoutCount: 5, auxiliaryLayoutCount: 5 },
+			disabled: { connected: [true, true], modernTabs: [true, true], layoutCount: 3, auxiliaryLayoutCount: 3 },
+			changedWhileDisabled: { connected: [false, false], modernTabs: [false, false], layoutCount: 4, auxiliaryLayoutCount: 4 },
+			reenabled: { connected: [false, false], modernTabs: [true, true], layoutCount: 5, auxiliaryLayoutCount: 5 },
+			disposed: { connected: [false, false], modernTabs: [false, false], layoutCount: 6, auxiliaryLayoutCount: 6 },
 		});
 	});
 
@@ -598,7 +602,7 @@ suite('ModernUIContribution', () => {
 			topNotificationsToastsTop: '20px',
 			toastRadius: '8px',
 			toastMarginBottom: '0px',
-			lastToastMarginBottom: '4px',
+			lastToastMarginBottom: '6px',
 			toastRowRadius: '8px',
 			dialogPadding: '4px',
 			dialogMinWidth: '440px',

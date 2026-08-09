@@ -10,7 +10,7 @@ import { IWorkbenchLayoutService, LayoutSettings, Parts } from '../../services/l
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { IDisposable, DisposableStore, Disposable, DisposableMap, combinedDisposable } from '../../../base/common/lifecycle.js';
 import { IColorTheme } from '../../../platform/theme/common/themeService.js';
-import { CompositeBar, ICompositeBarItem, CompositeDragAndDrop } from './compositeBar.js';
+import { CompositeBar, ICompositeBarItem, CompositeDragAndDrop, CARREL_DEFAULT_UNPINNED_VIEW_CONTAINERS } from './compositeBar.js';
 import { Dimension, isMouseEvent } from '../../../base/browser/dom.js';
 import { mainWindow } from '../../../base/browser/window.js';
 import { createCSSRule } from '../../../base/browser/domStylesheets.js';
@@ -86,6 +86,12 @@ export interface IPaneCompositeBarOptions {
 	readonly fillExtraContextMenuActions: (actions: IAction[], e?: MouseEvent | GestureEvent) => void;
 	readonly transformContextMenuActionsForComposite?: (actions: IAction[], compositeId: string) => IAction[];
 	readonly colors: (theme: IColorTheme) => ICompositeBarColors;
+
+	/**
+	 * Carrel: show an always-visible chevron-down switcher listing all view
+	 * containers with pin toggles at the end of the bar.
+	 */
+	readonly showAllCompositesSwitcher?: boolean;
 }
 
 export class PaneCompositeBar extends Disposable {
@@ -172,6 +178,7 @@ export class PaneCompositeBar extends Disposable {
 			dndHandler: this.dndHandler,
 			compositeSize: this.options.compositeSize,
 			overflowActionSize: this.options.overflowActionSize,
+			showAllCompositesSwitcher: this.options.showAllCompositesSwitcher,
 			colors: theme => this.options.colors(theme),
 		}));
 	}
@@ -366,7 +373,8 @@ export class PaneCompositeBar extends Disposable {
 
 			// Pin it by default if it is new
 			const cachedViewContainer = this.cachedViewContainers.filter(({ id }) => id === viewContainer.id)[0];
-			if (!cachedViewContainer) {
+			// Carrel: ...unless it is in the default-unpinned set (calmer chrome).
+			if (!cachedViewContainer && !CARREL_DEFAULT_UNPINNED_VIEW_CONTAINERS.has(viewContainer.id)) {
 				this.compositeBar.pin(viewContainer.id);
 			}
 
@@ -600,7 +608,8 @@ export class PaneCompositeBar extends Disposable {
 						id: viewContainer.id,
 						name: typeof viewContainer.title === 'string' ? viewContainer.title : viewContainer.title.value,
 						order: viewContainer.order,
-						pinned: true,
+						// Carrel: some containers start unpinned for a calmer chrome.
+						pinned: !CARREL_DEFAULT_UNPINNED_VIEW_CONTAINERS.has(viewContainer.id),
 						visible: !this.shouldBeHidden(viewContainer),
 					});
 				}

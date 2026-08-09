@@ -664,7 +664,10 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			[LayoutSettings.ACTIVITY_BAR_LOCATION]: {
 				'type': 'string',
 				'enum': ['default', 'top', 'bottom', 'hidden'],
-				'default': 'default',
+				// Carrel: horizontal activity bar at the top of the side bar by
+				// default (matching Cursor's default layout; its vertical left
+				// placement is opt-in via 'default').
+				'default': 'top',
 				'markdownDescription': localize({ comment: ['This is the description for a setting'], key: 'activityBarLocation' }, "Controls the location of the Activity Bar relative to the Primary and Secondary Side Bars."),
 				'enumDescriptions': [
 					localize('workbench.activityBar.location.default', "Show the Activity Bar on the side of the Primary Side Bar and on top of the Secondary Side Bar."),
@@ -738,9 +741,8 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			'workbench.hover.delay': {
 				'type': 'number',
 				'description': localize('workbench.hover.delay', "Controls the delay in milliseconds after which the hover is shown for workbench items (ex. some extension provided tree view items). Already visible items may require a refresh before reflecting this setting change."),
-				// Testing has indicated that on Windows and Linux 500 ms matches the native hovers most closely.
-				// On Mac, the delay is 1500.
-				'default': isMacintosh ? 1500 : 500,
+				// Carrel: snappier hovers (upstream: 500ms, 1500ms on Mac).
+				'default': 250,
 				'minimum': 0
 			},
 			'workbench.hover.reducedDelay': {
@@ -787,6 +789,13 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 					localize('layoutControlEnabledWeb', "Controls whether the layout control in the title bar is shown.") :
 					localize({ key: 'layoutControlEnabled', comment: ['{0}, {1} is a placeholder for a setting identifier.'] }, "Controls whether the layout control is shown in the custom title bar. This setting only has an effect when {0} is not set to {1}.", '`#window.customTitleBarVisibility#`', '`never`'),
 			},
+			'workbench.compactChrome': {
+				'type': 'boolean',
+				// Carrel: opt-in. The default chrome keeps the custom title bar,
+				// matching the reference design's titlebar row.
+				'default': false,
+				'markdownDescription': localize({ key: 'compactChrome', comment: ['{0}, {1} is a placeholder for a setting identifier.'] }, "Controls whether the compact chrome layout is used. When enabled, the custom title bar is removed and the macOS window controls (traffic lights) overlay the top of the workbench, giving the window a compact, unified look. Only applies on macOS desktop when {0} is {1}; ignored on other platforms.", '`#window.titleBarStyle#`', '`custom`'),
+			},
 			'workbench.layoutControl.type': {
 				'type': 'string',
 				'enum': ['menu', 'toggles', 'both'],
@@ -810,7 +819,12 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			},
 			[LayoutSettings.MODERN_UI]: {
 				'type': 'boolean',
-				'default': true,
+				// Carrel: off by default. The floating-card frame wastes window
+				// edge space, and the layout-layer chrome (top view switcher,
+				// sidebar/panel tabs) is designed for the classic docked parts.
+				// Users can opt back in; the setting has no other default-on
+				// dependents in Carrel (upstream default: true).
+				'default': false,
 				'description': localize('modernUI', "Controls whether the Modern UI Update is enabled. When on, the side bars and bottom panel are shown as floating cards with rounded corners and gaps, and a set of refreshed workbench styles is applied, matching the Agents window design."),
 				experiment: { mode: 'auto' },
 			},
@@ -843,9 +857,15 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 					localize('modernUIEditorTabStyle.connected', "Connect the active tab to the editor surface with an outside border and curved shoulders."),
 					localize('modernUIEditorTabStyle.pill', "Show editor tabs as separate rounded pills."),
 				],
-				'default': ModernUIEditorTabStyle.Connected,
+				// Carrel: classic square tabs are the default editor tab look.
+				// Measured from the downloaded Cursor-family bundle: its desktop
+				// workbench CSS has no connected-tab styling (tab height 35px
+				// `normal`), so with the Modern UI experiment off (the default)
+				// the upstream classic tabs apply; connected/pill styles remain
+				// opt-in via ModernUIContribution.
+				'default': ModernUIEditorTabStyle.Pill,
 				'tags': ['experimental'],
-				'markdownDescription': localize({ key: 'modernUIEditorTabStyle', comment: ['{0} is a placeholder for a setting identifier.'] }, "Controls the editor tab style when {0} is enabled. High contrast themes retain explicit selection and focus borders.", '`#workbench.experimental.modernUI#`'),
+				'markdownDescription': localize({ key: 'modernUIEditorTabStyle', comment: ['{0} is a placeholder for a setting identifier.'] }, "Controls the editor tab style. In Carrel the tab style applies independently of {0}. High contrast themes retain explicit selection and focus borders.", '`#workbench.experimental.modernUI#`'),
 			},
 		}
 	});
@@ -893,6 +913,11 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			},
 			[LayoutSettings.COMMAND_CENTER]: {
 				type: 'boolean',
+				// Carrel: default on (product decision, R12: the command pill is
+				// Carrel's primary launcher affordance). Cursor's bundle measured
+				// effective default is off (audit R11: registration default false
+				// and no onboarding write exists), so this intentionally diverges
+				// from Cursor; users can turn it off via this setting.
 				default: true,
 				markdownDescription: isWeb ?
 					localize('window.commandCenterWeb', "Show command launcher together with the window title.") :

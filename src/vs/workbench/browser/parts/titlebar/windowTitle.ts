@@ -93,23 +93,13 @@ export class WindowTitle extends Disposable {
 	}
 
 	/**
-	 * The label of the command center. While the folder is at an alternate location it is always the
-	 * folder name, independent of the window title format and `showFileName`. With `fileNameAsFallback` the
-	 * file name is only used when there is no workspace name.
+	 * The label of the command center. Carrel always shows the search affordance
+	 * (Cursor 1.x style) instead of the workspace or file name; the window title
+	 * still identifies the workspace in the OS chrome.
 	 */
-	getCommandCenterLabel(options: { showFileName: boolean; fileNameAsFallback?: boolean }): string {
+	getCommandCenterLabel(_options: { showFileName: boolean; fileNameAsFallback?: boolean }): string {
 		const { prefix, suffix } = this.getTitleDecorations();
-		let label = this.workspaceName;
-		if (!this.folderLocationInfo) {
-			if (this.isCustomTitleFormat()) {
-				label = this.getWindowTitle();
-			} else if (options.showFileName && (!options.fileNameAsFallback || !label) && this.fileName !== undefined) {
-				label = this.fileName;
-			}
-		}
-		if (!label) {
-			label = localize('commandCenterLabel.search', "Search");
-		}
+		let label = localize('commandCenterLabel.search', "Search or run command");
 		if (prefix) {
 			label = localize('commandCenterLabel.prefix', "{0} {1}", prefix, label);
 		}

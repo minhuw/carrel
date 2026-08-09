@@ -125,7 +125,9 @@ suite('Common Editor Config', () => {
 			// eslint-disable-next-line local/code-no-any-casts
 			wordWrap: <any>true
 		});
-		assertWrapping(config, true, 80);
+		// Carrel: minimap is off by default, so viewport wrapping gets the
+		// full width (88) instead of reserving minimap space (80 upstream).
+		assertWrapping(config, true, 88);
 		config.dispose();
 	});
 
@@ -133,7 +135,7 @@ suite('Common Editor Config', () => {
 		const config = new TestWrappingConfiguration({
 			wordWrap: 'on'
 		});
-		assertWrapping(config, true, 80);
+		assertWrapping(config, true, 88); // Carrel: minimap off by default (see above)
 		config.dispose();
 	});
 
@@ -153,7 +155,7 @@ suite('Common Editor Config', () => {
 			wordWrap: 'on',
 			wordWrapColumn: 10
 		});
-		assertWrapping(config, true, 80);
+		assertWrapping(config, true, 88); // Carrel: minimap off by default (see above)
 		config.dispose();
 	});
 

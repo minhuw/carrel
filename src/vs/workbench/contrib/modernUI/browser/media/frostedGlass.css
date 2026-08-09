@@ -128,6 +128,7 @@
 			& .monaco-resizable-hover,
 			& .monaco-hover:not(.monaco-resizable-hover > .monaco-hover),
 			& .monaco-dialog-modal-block .dialog-shadow,
+			& .spotlight-callout,
 			& .notifications-center,
 			& .notifications-toasts .notification-toast.notification-fade-in-done,
 			&.monaco-reduce-motion .notifications-toasts .notification-toast.notification-fade-in {

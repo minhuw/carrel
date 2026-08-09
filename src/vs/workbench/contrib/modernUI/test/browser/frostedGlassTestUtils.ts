@@ -20,9 +20,9 @@ import '../../../../../platform/quickinput/browser/media/quickInput.css';
 import '../../../../browser/parts/notifications/media/notificationsCenter.css';
 import '../../../../browser/parts/notifications/media/notificationsToasts.css';
 import '../../../../browser/parts/notifications/media/notificationsList.css';
-import '../../../onboarding/browser/media/spotlight.css';
 import '../../browser/media/roundedCorners.css';
 import '../../browser/media/frostedGlass.css';
+import './spotlight.css';
 
 export function append(parent: HTMLElement | ShadowRoot, className: string): HTMLElement {
 	const element = document.createElement('div');

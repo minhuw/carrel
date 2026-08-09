@@ -42,7 +42,8 @@ import { getNotificationActivityBarColumnWidth, observeNotificationActivityBarCo
 
 export class NotificationsCenter extends Themable implements INotificationsCenterController {
 
-	private static readonly MAX_DIMENSIONS = new Dimension(450, 400);
+	// Carrel: 340px measured Cursor notifications width (R10 audit; was 450).
+	private static readonly MAX_DIMENSIONS = new Dimension(340, 400);
 
 	private static readonly MAX_NOTIFICATION_SOURCES = 10; // maximum number of notification sources to show in configure dropdown
 

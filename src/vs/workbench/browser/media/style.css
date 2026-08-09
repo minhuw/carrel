@@ -103,6 +103,23 @@ body {
 	--vscode-shadow-sm: 0 0 0 0 transparent;
 }
 
+/* Carrel classic (non-HC): the upstream 1.150 part shadows compose into a soft
+ * grey smudge at the first tab's top-left corner in the default classic
+ * configuration (modernUI off, workbench.shadows on): the active tab's inset
+ * shadow (multieditortabscontrol.css) fades down from the tab top, and the
+ * editor depth shadow (editorgroupview.css .part.editor::after) fades right
+ * from the editor's left edge; where they overlap in the corner they add up.
+ * Cursor's classic workbench has neither shadow. Neutralise both via their
+ * variables (same mechanism as .no-shadows / modernUI above) for non-HC
+ * themes only; HC themes keep the upstream values untouched. Carrel's HC
+ * themes use the hc-dark/hc-light workbench classes (upstream HC themes
+ * use hc-black/hc-light), so exclude all three. */
+.monaco-workbench:not(.hc-black):not(.hc-dark):not(.hc-light) {
+	--vscode-shadow-active-tab: 0 0 0 0 transparent;
+	--vscode-shadow-depth-x: 0 0 0 0 transparent;
+	--vscode-shadow-depth-y: 0 0 0 0 transparent;
+}
+
 .monaco-workbench.web {
 	touch-action: none; /* Disable browser handling of all panning and zooming gestures. Removes 300ms touch delay. */
 	overscroll-behavior: none; /* Prevent bounce effect */

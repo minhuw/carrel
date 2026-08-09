@@ -231,6 +231,9 @@ export class SidebarPart extends AbstractPaneCompositePart {
 			compositeSize: 0,
 			iconSize: 16,
 			overflowActionSize: 30,
+			// Carrel: the view switcher chevron trails the bar, so reserve its width
+			// in the fit computation (see CompositeBar.updateCompositeSwitcher).
+			switcherActionSize: 30,
 			colors: theme => ({
 				activeBackgroundColor: theme.getColor(SIDE_BAR_BACKGROUND),
 				inactiveBackgroundColor: theme.getColor(SIDE_BAR_BACKGROUND),
@@ -241,7 +244,10 @@ export class SidebarPart extends AbstractPaneCompositePart {
 				badgeForeground: theme.getColor(ACTIVITY_BAR_BADGE_FOREGROUND),
 				dragAndDropBorder: theme.getColor(ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER)
 			}),
-			compact: true
+			compact: true,
+			// Carrel: chevron-down view switcher at the end of the bar, only when
+			// the bar renders in the sidebar's top/header (or title) area.
+			showAllCompositesSwitcher: this.getCompositeBarPosition() !== CompositeBarPosition.BOTTOM
 		};
 	}
 

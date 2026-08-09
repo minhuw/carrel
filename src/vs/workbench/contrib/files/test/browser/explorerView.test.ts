@@ -36,7 +36,7 @@ import { IEditorResolverService } from '../../../../services/editor/common/edito
 import { IExplorerService } from '../../browser/files.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../browser/labels.js';
 import { hasKey } from '../../../../../base/common/types.js';
-import { testIWorkspace, Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 import { LabelService } from '../../../../services/label/common/labelService.js';
 import '../../browser/media/explorerviewlet.css';
 
@@ -282,8 +282,7 @@ suite('Files - ExplorerView', () => {
 			instantiationService.stub(IOpenerService, {});
 			contextService = new SwitchingContextService(ds.add(new Emitter<WorkbenchState>()), ds.add(new Emitter<IWorkspaceFoldersChangeEvent>()));
 			instantiationService.stub(IWorkspaceContextService, contextService);
-			uriIdentityService = instantiationService.get(IUriIdentityService);
-			instantiationService.stub(ILabelService, ds.add(instantiationService.createInstance(LabelService)));
+				instantiationService.stub(ILabelService, ds.add(instantiationService.createInstance(LabelService)));
 
 			view = ds.add(instantiationService.createInstance(TestExplorerView, {
 				id: 'testExplorerContextMenu',

@@ -249,13 +249,13 @@ suite('Notification center transitions', () => {
 		const wideAbsent = geometry();
 
 		assert.deepStrictEqual({ absent, docked, largerDocked, left, top, wide, wideAbsent }, {
-			absent: { left: 9, right: 7, width: 374 },
+			absent: { left: 43, right: 7, width: 340 },
 			docked: { left: 9, right: 41, width: 340 },
 			largerDocked: { left: 9, right: 59, width: 322 },
 			left: { left: 9, right: 59, width: 322 },
 			top: { left: 9, right: 59, width: 322 },
-			wide: { left: 291, right: 59, width: 450 },
-			wideAbsent: { left: 343, right: 7, width: 450 },
+			wide: { left: 401, right: 59, width: 340 },
+			wideAbsent: { left: 453, right: 7, width: 340 },
 		});
 	});
 

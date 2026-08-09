@@ -58,7 +58,12 @@ export const enum TerminalTabsListSizes {
 	TabHeight = 22,
 	NarrowViewWidth = 46,
 	WideViewMinimumWidth = 80,
-	DefaultWidth = 120,
+	// Carrel: default to the narrow icons-only list width (46px, measured in
+	// Cursor's terminal tabs column) instead of upstream's wide 120px text
+	// list. Widths below MidpointViewWidth render entries without text
+	// labels (hasText=false in the renderer); a user-dragged sash width is
+	// still persisted by TerminalTabbedView and wins over this default.
+	DefaultWidth = 46,
 	MidpointViewWidth = (TerminalTabsListSizes.NarrowViewWidth + TerminalTabsListSizes.WideViewMinimumWidth) / 2,
 	ActionbarMinimumWidth = 105,
 	MaximumWidth = 500

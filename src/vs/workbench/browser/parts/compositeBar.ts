@@ -9,6 +9,7 @@ import { IActivity } from '../../services/activity/common/activity.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { ActionBar, ActionsOrientation } from '../../../base/browser/ui/actionbar/actionbar.js';
 import { CompositeActionViewItem, CompositeOverflowActivityAction, CompositeOverflowActivityActionViewItem, CompositeBarAction, ICompositeBar, ICompositeBarColors, IActivityHoverOptions } from './compositeBarActions.js';
+import { CompositeViewSwitcherAction, CompositeViewSwitcherActionViewItem } from './compositeBarViewSwitcher.js';
 import { Dimension, $, addDisposableListener, EventType, EventHelper, isAncestor, getWindow } from '../../../base/browser/dom.js';
 import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
 import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
@@ -145,6 +146,12 @@ export interface ICompositeBarOptions {
 	readonly compact?: boolean;
 	readonly compositeSize: number;
 	readonly overflowActionSize: number;
+
+	/**
+	 * Carrel: size reserved for the always-visible view switcher chevron, which
+	 * trails the bar when {@link showAllCompositesSwitcher} is set.
+	 */
+	readonly switcherActionSize?: number;
 	readonly dndHandler: ICompositeDragAndDrop;
 	readonly activityHoverOptions: IActivityHoverOptions;
 	readonly preventLoopNavigation?: boolean;
@@ -155,6 +162,12 @@ export interface ICompositeBarOptions {
 	readonly getOnCompositeClickAction: (compositeId: string) => IAction;
 	readonly fillExtraContextMenuActions: (actions: IAction[], e?: MouseEvent | GestureEvent) => void;
 	readonly getContextMenuActionsForComposite: (compositeId: string) => IAction[];
+
+	/**
+	 * Carrel: when set, an always-visible chevron-down switcher is appended at
+	 * the end of the bar listing all view containers with pin toggles.
+	 */
+	readonly showAllCompositesSwitcher?: boolean;
 
 	readonly openComposite: (compositeId: string, preserveFocus?: boolean) => Promise<IComposite | null>;
 	readonly getDefaultCompositeId: () => string | undefined;
@@ -242,6 +255,8 @@ export class CompositeBar extends Widget implements ICompositeBar {
 	private compositeSwitcherBar: ActionBar | undefined;
 	private compositeOverflowAction = this._register(new MutableDisposable<CompositeOverflowActivityAction>());
 	private compositeOverflowActionViewItem = this._register(new MutableDisposable<CompositeOverflowActivityActionViewItem>());
+	private viewSwitcherAction = this._register(new MutableDisposable<CompositeViewSwitcherAction>());
+	private viewSwitcherActionViewItem = this._register(new MutableDisposable<CompositeViewSwitcherActionViewItem>());
 
 	private readonly model: CompositeBarModel;
 	private readonly visibleComposites: string[];
@@ -297,6 +312,9 @@ export class CompositeBar extends Widget implements ICompositeBar {
 			actionViewItemProvider: (action, options) => {
 				if (action instanceof CompositeOverflowActivityAction) {
 					return this.compositeOverflowActionViewItem.value;
+				}
+				if (action instanceof CompositeViewSwitcherAction) {
+					return this.viewSwitcherActionViewItem.value;
 				}
 				const item = this.model.findItem(action.id);
 				return item && this.instantiationService.createInstance(
@@ -424,6 +442,10 @@ export class CompositeBar extends Widget implements ICompositeBar {
 		}
 	}
 
+	getActiveCompositeId(): string | undefined {
+		return this.model.activeItem?.id;
+	}
+
 	areBadgesEnabled(compositeId: string): boolean {
 		return this.viewDescriptorService.getViewContainerBadgeEnablementState(compositeId);
 	}
@@ -470,6 +492,10 @@ export class CompositeBar extends Widget implements ICompositeBar {
 	isPinned(compositeId: string): boolean {
 		const item = this.model.findItem(compositeId);
 		return item?.pinned;
+	}
+
+	isVisible(compositeId: string): boolean {
+		return this.model.visibleItems.some(item => item.id === compositeId);
 	}
 
 	move(compositeId: string, toCompositeId: string, before?: boolean): void {
@@ -547,12 +573,16 @@ export class CompositeBar extends Widget implements ICompositeBar {
 		const totalComposites = compositesToShow.length;
 		let size = 0;
 		const limit = this.options.orientation === ActionsOrientation.VERTICAL ? this.dimension.height : this.dimension.width;
+		// Carrel: the always-visible view switcher chevron is pushed at the end of
+		// the bar regardless of the composites, so it must be accounted for here or
+		// the row overflows and squeezes the icons instead of offering overflow.
+		const availableSize = limit - (this.options.showAllCompositesSwitcher ? this.options.switcherActionSize ?? 0 : 0);
 
 		// Add composites while they fit
 		for (let i = 0; i < compositesToShow.length; i++) {
 			const compositeSize = this.compositeSizeInBar.get(compositesToShow[i])!;
 			// Adding this composite will overflow available size, so don't
-			if (size + compositeSize > limit) {
+			if (size + compositeSize > availableSize) {
 				maxVisible = i;
 				break;
 			}
@@ -574,7 +604,7 @@ export class CompositeBar extends Widget implements ICompositeBar {
 		// The active composite might have pushed us over the limit
 		// Keep popping the composite before the active one until it fits
 		// If even the active one doesn't fit, we will resort to overflow
-		while (size > limit && compositesToShow.length) {
+		while (size > availableSize && compositesToShow.length) {
 			const removedComposite = compositesToShow.length > 1 ? compositesToShow.splice(compositesToShow.length - 2, 1)[0] : compositesToShow.pop();
 			size -= this.compositeSizeInBar.get(removedComposite!)!;
 		}
@@ -585,7 +615,7 @@ export class CompositeBar extends Widget implements ICompositeBar {
 		}
 
 		// Check if we need to make extra room for the overflow action
-		while (size > limit && compositesToShow.length) {
+		while (size > availableSize && compositesToShow.length) {
 			const removedComposite = compositesToShow.length > 1 && compositesToShow[compositesToShow.length - 1] === this.model.activeItem?.id ?
 				compositesToShow.splice(compositesToShow.length - 2, 1)[0] : compositesToShow.pop();
 			size -= this.compositeSizeInBar.get(removedComposite!)!;
@@ -593,7 +623,12 @@ export class CompositeBar extends Widget implements ICompositeBar {
 
 		// Remove the overflow action if there are no overflows
 		if (totalComposites === compositesToShow.length && this.compositeOverflowAction.value) {
-			compositeSwitcherBar.pull(compositeSwitcherBar.length() - 1);
+			// Carrel: the view switcher chevron may trail the overflow action,
+			// so pull the overflow action by index instead of pulling the tail.
+			const overflowIndex = this.indexOfAction(compositeSwitcherBar, this.compositeOverflowAction.value);
+			if (overflowIndex !== -1) {
+				compositeSwitcherBar.pull(overflowIndex);
+			}
 
 			this.compositeOverflowAction.value = undefined;
 			this.compositeOverflowActionViewItem.value = undefined;
@@ -647,9 +682,43 @@ export class CompositeBar extends Widget implements ICompositeBar {
 			compositeSwitcherBar.push(this.compositeOverflowAction.value, { label: false, icon: true });
 		}
 
+		// Carrel: ensure the always-visible view switcher chevron trails the bar
+		if (this.options.showAllCompositesSwitcher) {
+			if (!this.viewSwitcherAction.value) {
+				this.viewSwitcherAction.value = this.instantiationService.createInstance(CompositeViewSwitcherAction, () => {
+					this.viewSwitcherActionViewItem.value?.showSwitcher();
+				});
+				this.viewSwitcherActionViewItem.value = this.instantiationService.createInstance(
+					CompositeViewSwitcherActionViewItem,
+					this.viewSwitcherAction.value,
+					this,
+					(compositeId: string) => { this.options.openComposite(compositeId); },
+					this.options.colors,
+					this.options.activityHoverOptions
+				);
+
+				compositeSwitcherBar.push(this.viewSwitcherAction.value, { label: false, icon: true });
+			} else {
+				const switcherIndex = this.indexOfAction(compositeSwitcherBar, this.viewSwitcherAction.value);
+				if (switcherIndex !== -1 && switcherIndex !== compositeSwitcherBar.length() - 1) {
+					compositeSwitcherBar.pull(switcherIndex);
+					compositeSwitcherBar.push(this.viewSwitcherAction.value, { label: false, icon: true });
+				}
+			}
+		}
+
 		if (!donotTrigger) {
 			this._onDidChange.fire();
 		}
+	}
+
+	private indexOfAction(actionBar: ActionBar, action: IAction): number {
+		for (let i = 0; i < actionBar.length(); i++) {
+			if (actionBar.getAction(i) === action) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	private getOverflowingComposites(): { id: string; name?: string }[] {
@@ -770,7 +839,7 @@ class CompositeBarModel {
 
 			return changed;
 		} else {
-			const item = this.createCompositeBarItem(id, name, order, true, true);
+			const item = this.createCompositeBarItem(id, name, order, true /* pinned */, true /* visible */);
 			if (!isUndefinedOrNull(requestedIndex)) {
 				let index = 0;
 				let rIndex = requestedIndex;

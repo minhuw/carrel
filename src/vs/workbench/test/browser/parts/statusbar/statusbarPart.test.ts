@@ -241,6 +241,7 @@ suite('StatusbarPart', () => {
 		const compactModernUIConstraints = { minimumHeight: part.minimumHeight, maximumHeight: part.maximumHeight };
 
 		assert.deepStrictEqual({ defaultConstraints, modernUIConstraints, compactModernUIConstraints }, {
+			// Carrel: base height 22 (measured Cursor-family value); floating-panel padding adds +6/+4.
 			defaultConstraints: { minimumHeight: 22, maximumHeight: 22 },
 			modernUIConstraints: { minimumHeight: 28, maximumHeight: 28 },
 			compactModernUIConstraints: { minimumHeight: 26, maximumHeight: 26 },

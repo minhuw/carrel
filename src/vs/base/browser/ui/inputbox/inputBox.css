@@ -8,7 +8,10 @@
 	display: block;
 	padding: 0;
 	box-sizing:	border-box;
-	border-radius: 4px;
+	/* Carrel: measured Cursor inputbox radius 2px — the token xSmall is
+	   exactly 2px, so this stays in the 1.149 token system (R10 audit).
+	   Buttons remain 4px, matching the measured Cursor inconsistency. */
+	border-radius: var(--vscode-cornerRadius-xSmall, 2px);
 
 	/* Customizable */
 	font-size: inherit;

@@ -13,7 +13,7 @@ import { IPaneComposite } from '../../common/panecomposite.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../common/views.js';
 import { DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
 import { IView } from '../../../base/browser/ui/grid/grid.js';
-import { IWorkbenchLayoutService, Parts, SINGLE_WINDOW_PARTS, getFloatingOuterGutterEdges, getFloatingPaneCompositeHorizontalMargins, getFloatingPaneCompositeVerticalMargins, getFloatingPaneCompositeVerticalOuterEdges } from '../../services/layout/browser/layoutService.js';
+import { IWorkbenchLayoutService, LayoutSettings, ModernUIEditorTabStyle, Parts, SINGLE_WINDOW_PARTS, getFloatingOuterGutterEdges, getFloatingPaneCompositeHorizontalMargins, getFloatingPaneCompositeVerticalMargins, getFloatingPaneCompositeVerticalOuterEdges } from '../../services/layout/browser/layoutService.js';
 import { CompositePart, ICompositePartOptions, ICompositeTitleLabel } from './compositePart.js';
 import { getPinnedViewContainers, IPaneCompositeBarOptions, onDidChangePinnedViewContainers, PaneCompositeBar, setWindowPinnedViewContainers } from './paneCompositeBar.js';
 import { IPinnedViewContainerState } from '../../services/panecomposite/browser/panecomposite.js';
@@ -231,6 +231,38 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		this._register(this.extensionService.onDidRegisterExtensions(() => {
 			this.layoutCompositeBar();
 		}));
+
+		// Carrel: the sidebar title row depends on the Modern UI settings, which the
+		// composite bar update reads (see updateCarrelTitleRow).
+		this._register(this.configurationService.onDidChangeConfiguration(e => {
+			if (e.affectsConfiguration(LayoutSettings.MODERN_UI) || e.affectsConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE)) {
+				this.updateCompositeBar();
+			}
+		}));
+	}
+
+	/**
+	 * Carrel: the classic chrome has no use for the sidebar's per-view title row, so
+	 * the row is hidden and its layout height is not reserved; the Modern UI
+	 * connected-tab layout keeps the stock row. The `carrel-flat-title` class is the
+	 * single source of truth for both the CSS (sidebarpart.css) and the layout, so
+	 * that the two cannot diverge. The auxiliary bar keeps its title.
+	 */
+	private updateCarrelTitleRow(): void {
+		if (this.partId !== Parts.SIDEBAR_PART) {
+			return;
+		}
+
+		const modernUI = this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true;
+		const connectedTabs = this.configurationService.getValue<ModernUIEditorTabStyle>(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE) === ModernUIEditorTabStyle.Connected;
+		const flatTitle = !(modernUI && connectedTabs);
+
+		if (this.element.classList.contains('carrel-flat-title') === flatTitle) {
+			return; // nothing changed, avoid a relayout
+		}
+
+		this.element.classList.toggle('carrel-flat-title', flatTitle);
+		this.setTitleAreaVisibility(!flatTitle);
 	}
 
 	private onDidOpen(composite: IComposite): void {
@@ -451,6 +483,8 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 	}
 
 	protected updateCompositeBar(updateCompositeBarOption: boolean = false): void {
+		this.updateCarrelTitleRow();
+
 		const wasCompositeBarVisible = this.compositeBarPosition !== undefined;
 		const isCompositeBarVisible = this.shouldShowCompositeBar();
 		const previousPosition = this.compositeBarPosition;

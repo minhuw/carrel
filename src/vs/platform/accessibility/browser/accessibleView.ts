@@ -20,6 +20,7 @@ export const enum AccessibleViewProviderId {
 	MultiDiffEditorFileList = 'multiDiffEditorFileList',
 	MergeEditor = 'mergeEditor',
 	ChatInputWindow = 'chatInputWindow',
+	AppearanceCustomization = 'appearanceCustomization',
 	Remotes = 'remotes',
 	InlineCompletions = 'inlineCompletions',
 	KeybindingsEditor = 'keybindingsEditor',

@@ -65,6 +65,14 @@
 	justify-content: center;
 }
 
+/* Carrel: measured Cursor vertical-bar codicon size is 22px (R10 audit).
+   Scoped to the vertical action bar outside compact mode, where the
+   inline `--activity-bar-icon-size` (16px compact) must keep winning.
+   The default top placement and the menu activity bar are unaffected. */
+.monaco-workbench .activitybar:not(.compact) > .content :not(.monaco-menu) > .monaco-action-bar.vertical .action-label.codicon {
+	font-size: 22px;
+}
+
 .monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item.active .action-label.codicon,
 .monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item:focus .action-label.codicon,
 .monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item:hover .action-label.codicon {
@@ -214,7 +222,7 @@
 }
 
 .monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .badge .codicon.badge-content {
-	font-size: 13px;
+	font-size: 12px; /* Carrel: measured Cursor badge codicon size (R10 audit; was 13px) */
 	font-weight: unset;
 	padding: 0;
 	justify-content: center;
@@ -231,4 +239,57 @@
 .monaco-workbench .activitybar.right > .content :not(.monaco-menu) > .monaco-action-bar .badge {
 	left: auto;
 	right: 0;
+}
+
+/*
+ * Carrel: Cursor 1.x-style active-item treatment for the classic left
+ * activity bar — a soft rounded pill behind the icon instead of the stock
+ * 2px left indicator bar. Scoped to the default left placement without
+ * floating panels; high contrast themes keep the stock indicator (it is
+ * their selection affordance) and the right placement is untouched.
+ * The pill rides on `.active-item-indicator`, which already backs every
+ * item; it is inset by 6px within the 48px item (36px pill for the 24px
+ * icon) and dropped below the icon label (z-index 0, as the theming
+ * participant does for the checked state) so glyph and badge stay on top.
+ * Checked uses `toolbar.activeBackground`, hover the lighter
+ * `toolbar.hoverBackground`; both are theme tokens, no new colors.
+ */
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left > .content :not(.monaco-menu) > .monaco-action-bar .action-item .active-item-indicator {
+	inset: 6px;
+	width: auto;
+	height: auto;
+	margin: 0;
+	z-index: 0;
+	border-radius: var(--vscode-cornerRadius-large, 8px);
+}
+
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left > .content :not(.monaco-menu) > .monaco-action-bar .action-item:not(.checked):hover .active-item-indicator {
+	background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left > .content :not(.monaco-menu) > .monaco-action-bar .action-item.checked .active-item-indicator {
+	background-color: var(--vscode-toolbar-activeBackground, var(--vscode-activityBarTop-activeBackground));
+}
+
+/* The stock indicator bar is replaced by the pill, including its
+   keyboard-focus variant; focus gets the pill in the active tint plus a
+   visible outline on the label (the item's own outline is suppressed
+   above, so the label carries focus indication for every item, checked
+   or not). Mouse-click focus (`:focus` without `:focus-visible`) keeps
+   the pill of the checked state only. */
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left > .content :not(.monaco-menu) > .monaco-action-bar .action-item.checked .active-item-indicator:before,
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left > .content :not(.monaco-menu) > .monaco-action-bar .action-item:focus .active-item-indicator:before {
+	display: none;
+}
+
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left > .content :not(.monaco-menu) > .monaco-action-bar .action-item:focus-visible .active-item-indicator {
+	background-color: var(--vscode-toolbar-activeBackground, var(--vscode-activityBarTop-activeBackground));
+}
+
+.monaco-workbench:not(.floating-panels):not(.hc-black):not(.hc-light) .activitybar.left > .content :not(.monaco-menu) > .monaco-action-bar .action-item:focus-visible .action-label {
+	/* Hug the pill (which is inset 6px in the 48px item) instead of ringing
+	   the full item box past the bar's edge. */
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: -6px;
+	border-radius: var(--vscode-cornerRadius-large, 8px);
 }

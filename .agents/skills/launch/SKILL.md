@@ -481,6 +481,30 @@ $cleanup = Join-Path $skillDir 'scripts\cleanup\cleanup.ps1'
 
 Code OSS is a full Electron app and easily eats 1-4 GB. Always clean up.
 
+## Direct foreground launch (`scripts/code.sh`)
+
+`scripts/launch.sh` starts Code OSS detached with `nohup ... & disown`. In a managed bash environment the detached process can be reaped ~2s after CDP comes up (the shell that owns the process group does not outlive the tool call). When that happens, skip the launcher and run `scripts/code.sh` directly as a **foreground managed process** instead. `code.sh` `exec`s the Electron binary and forwards every argument, so all the debug flags below are passed straight through:
+
+```bash
+# Run from the repo root, as the foreground process of a managed service/task.
+# Pick fixed, non-conflicting ports and an explicit throwaway user-data-dir.
+export VSCODE_SKIP_PRELAUNCH=1   # build outputs are already current
+scripts/code.sh \
+  --user-data-dir=/tmp/carrel-dev-udd \
+  --extensions-dir=/tmp/carrel-dev-ext \
+  --remote-debugging-port=9222 \
+  --inspect-extensions=9223 \
+  --inspect=9224 \
+  --inspect-agenthost=9225
+```
+
+The four flags are the same ones `launch.sh` uses: `--remote-debugging-port` (renderer CDP for `@playwright/cli`), `--inspect-extensions` (extension host), `--inspect` (Electron main), `--inspect-agenthost` (agent host). Fixed ports let you attach without parsing launcher JSON; keep the process in the foreground of its own managed task so its lifecycle is tied to the task, not to a shell that exits.
+
+An explicit `--user-data-dir` is mandatory, not optional:
+
+- It gives the instance its own profile so multiple runs do not collide.
+- A separately installed `/Applications/Carrel.app` otherwise hijacks the launch through Electron's single-instance IPC socket. When two launches share the default profile path, the second process hands its arguments to the already-running instance and exits (`Sent env to running instance. Terminating...` in the main-process code). A distinct `--user-data-dir` gives the run its own singleton lock, so the dev build stays its own window instead of focusing the installed app. Note the installed app uses data folder `.carrel` while this checkout still defaults to `.vscode-oss`; do not rely on that difference — always pass the flag.
+
 ## Troubleshooting
 
 - **pnpm bootstrap fails on Windows** - check the actual Node/pnpm paths (`Get-Command node, pnpm -All`): stale shims can bypass fnm, and Corepack's bootstrap registry can differ from npm's configured registry. Select the Node version from `.nvmrc`; if Corepack remains blocked, install the pinned pnpm through the existing registry as described in [Contributing Fixes](../../../CONTRIBUTING.md#contributing-fixes).

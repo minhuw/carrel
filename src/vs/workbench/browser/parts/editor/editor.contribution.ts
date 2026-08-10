@@ -12,7 +12,7 @@ import {
 	EditorPartMultipleEditorGroupsContext, ActiveEditorDirtyContext, ActiveEditorGroupLockedContext, EditorGroupLockActionsHiddenContext, ActiveEditorCanSplitInGroupContext, SideBySideEditorActiveContext,
 	EditorTabsVisibleContext, ActiveEditorLastInGroupContext, EditorPartMaximizedEditorGroupContext, MultipleEditorGroupsContext, InEditorZenModeContext,
 	IsAuxiliaryWindowContext, LayoutModeContext, ActiveCompareEditorCanSwapContext, MultipleEditorsSelectedInGroupContext, SplitEditorsVertically, ActiveEditorCannotCloseContext,
-	IsSessionsWindowContext, ActiveCustomEditorDiffCanToggleLayoutContext, ActiveCustomEditorTextDiffContext, EditorPartModalContext
+	ActiveCustomEditorDiffCanToggleLayoutContext, ActiveCustomEditorTextDiffContext, EditorPartModalContext
 } from '../../../common/contextkeys.js';
 import { SideBySideEditorInput, SideBySideEditorInputSerializer } from '../../../common/editor/sideBySideEditorInput.js';
 import { TextResourceEditor } from './textResourceEditor.js';
@@ -76,8 +76,6 @@ import { ConfigureEditorAction, ConfigureEditorTabsAction, EditorActionsDefaultA
 import { ICommandAction } from '../../../../platform/action/common/action.js';
 import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
 import { getFontSnippets } from '../../../../base/browser/fonts.js';
-import { MoveEditorToPartAction } from './editorPartActions.js';
-import { MoveEditorIntoNewPartAboveAction, MoveEditorIntoNewPartBelowAction, MoveEditorIntoNewPartLeftAction, MoveEditorIntoNewPartRightAction, MovePartDownAction, MovePartLeftAction, MovePartRightAction, MovePartUpAction } from '../partGrid/partGridActions.js';
 import { registerEditorFontConfigurations } from '../../../../editor/common/config/editorConfigurationSchema.js';
 
 //#region Editor Registrations
@@ -258,15 +256,6 @@ registerAction2(DuplicateGroupDownAction);
 
 registerAction2(MoveEditorToPreviousGroupAction);
 registerAction2(MoveEditorToNextGroupAction);
-registerAction2(MoveEditorToPartAction);
-registerAction2(MovePartLeftAction);
-registerAction2(MovePartRightAction);
-registerAction2(MovePartUpAction);
-registerAction2(MovePartDownAction);
-registerAction2(MoveEditorIntoNewPartLeftAction);
-registerAction2(MoveEditorIntoNewPartRightAction);
-registerAction2(MoveEditorIntoNewPartAboveAction);
-registerAction2(MoveEditorIntoNewPartBelowAction);
 registerAction2(MoveEditorToFirstGroupAction);
 registerAction2(MoveEditorToLastGroupAction);
 registerAction2(MoveEditorToLeftGroupAction);
@@ -452,7 +441,7 @@ MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	title: localize('diffView', "Diff View"),
 	group: '1_diff',
 	order: 10,
-	when: ContextKeyExpr.and(ContextKeyExpr.has('isInDiffEditor'), IsSessionsWindowContext.toNegated()),
+	when: ContextKeyExpr.has('isInDiffEditor'),
 });
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	command: { id: TOGGLE_DIFF_SIDE_BY_SIDE, title: localize('inlineView', "Inline View"), toggled: ContextKeyExpr.equals('config.diffEditor.renderSideBySide', false) },
@@ -555,15 +544,13 @@ const SPLIT_ORDER = 100000;  // towards the end
 const CLOSE_ORDER = 1000000; // towards the far end
 
 // Editor Title Menu: Split Editor
-// In the agents window the split editor action is moved into the overflow (...)
-// menu (see below) rather than being shown as a primary toolbar icon.
 appendEditorToolItem(
 	{
 		id: SPLIT_EDITOR,
 		title: localize('splitEditorRight', "Split Editor Right"),
 		icon: Codicon.splitHorizontal
 	},
-	ContextKeyExpr.and(SplitEditorsVertically.negate(), IsSessionsWindowContext.toNegated()),
+	SplitEditorsVertically.negate(),
 	SPLIT_ORDER,
 	{
 		id: SPLIT_EDITOR_DOWN,
@@ -578,7 +565,7 @@ appendEditorToolItem(
 		title: localize('splitEditorDown', "Split Editor Down"),
 		icon: Codicon.splitVertical
 	},
-	ContextKeyExpr.and(SplitEditorsVertically, IsSessionsWindowContext.toNegated()),
+	SplitEditorsVertically,
 	SPLIT_ORDER,
 	{
 		id: SPLIT_EDITOR_RIGHT,
@@ -586,30 +573,6 @@ appendEditorToolItem(
 		icon: Codicon.splitHorizontal
 	}
 );
-
-// Agents window: show Split Editor in the editor title overflow (...) menu
-// instead of as a primary toolbar icon. Mirror the orientation handling of the
-// primary toolbar items so the label/icon match the configured split direction.
-MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-	command: {
-		id: SPLIT_EDITOR,
-		title: localize('splitEditorRight', "Split Editor Right"),
-		icon: Codicon.splitHorizontal
-	},
-	group: '4_split',
-	order: 10,
-	when: ContextKeyExpr.and(IsSessionsWindowContext, SplitEditorsVertically.negate())
-});
-MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-	command: {
-		id: SPLIT_EDITOR,
-		title: localize('splitEditorDown', "Split Editor Down"),
-		icon: Codicon.splitVertical
-	},
-	group: '4_split',
-	order: 10,
-	when: ContextKeyExpr.and(IsSessionsWindowContext, SplitEditorsVertically)
-});
 
 // Side by side: layout
 appendEditorToolItem(
@@ -820,8 +783,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarFileMenu, {
 	title: localize('miShare', "Share"),
 	submenu: MenuId.MenubarShare,
 	group: '45_share',
-	order: 1,
-	when: IsSessionsWindowContext.negate()
+	order: 1
 });
 
 // Layout menu
@@ -829,8 +791,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
 	group: '2_appearance',
 	title: localize({ key: 'miEditorLayout', comment: ['&& denotes a mnemonic'] }, "Editor &&Layout"),
 	submenu: MenuId.MenubarLayoutMenu,
-	order: 2,
-	when: IsSessionsWindowContext.negate()
+	order: 2
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarLayoutMenu, {

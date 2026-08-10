@@ -329,10 +329,6 @@ export class ExtHostWorkspace implements ExtHostWorkspaceShape, IExtHostWorkspac
 	}
 
 	updateWorkspaceFolders(extension: IExtensionDescription, index: number, deleteCount: number, ...workspaceFoldersToAdd: { uri: vscode.Uri; name?: string }[]): boolean {
-		if (this._workbenchMode === WorkbenchMode.Agents) {
-			return false; // the active session owns the folders in Agents mode
-		}
-
 		const validatedDistinctWorkspaceFoldersToAdd: { uri: vscode.Uri; name?: string }[] = [];
 		if (Array.isArray(workspaceFoldersToAdd)) {
 			workspaceFoldersToAdd.forEach(folderToAdd => {
@@ -495,7 +491,7 @@ export class ExtHostWorkspace implements ExtHostWorkspaceShape, IExtHostWorkspac
 	$acceptWorkspaceData(data: IWorkspaceData | null, mode: WorkbenchMode): void {
 
 		const modeChanged = this._workbenchMode !== mode;
-		// An optimistic `updateWorkspaceFolders` made in Editor mode already updated the shared folder objects, so its acknowledgement always fires, even when it arrives with Agents mode
+		// An optimistic `updateWorkspaceFolders` already updated the shared folder objects, so its acknowledgement always fires
 		const previousWorkspaceKey = modeChanged && !this._unconfirmedWorkspace ? ExtHostWorkspace.workspaceEventKey(this._confirmedWorkspace) : undefined;
 		const { workspace, added, removed } = ExtHostWorkspaceImpl.toExtHostWorkspace(data, this._confirmedWorkspace, this._unconfirmedWorkspace, this._extHostFileSystemInfo);
 

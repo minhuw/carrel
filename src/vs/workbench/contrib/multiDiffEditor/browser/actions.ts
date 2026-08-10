@@ -25,7 +25,7 @@ import { MultiDiffEditor } from './multiDiffEditor.js';
 import { MultiDiffEditorInput } from './multiDiffEditorInput.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { AUX_WINDOW_GROUP, IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { ActiveEditorContext, IsSessionsWindowContext } from '../../../common/contextkeys.js';
+import { ActiveEditorContext } from '../../../common/contextkeys.js';
 import { createMultiDiffEditorLayoutDebugModel, isMultiDiffEditorLayoutDebugStateProvider } from './multiDiffEditorLayoutDebug.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { ActiveMultiDiffEditorHasFileListContext, isMultiDiffEditorFileListHost, MultiDiffEditorFileListAvailableContext, TOGGLE_MULTI_DIFF_EDITOR_FILE_LIST_COMMAND_ID, MultiDiffEditorFileListEnabledContext, MultiDiffEditorFileListPosition, MultiDiffEditorFileListPositionContext, MultiDiffEditorFileListViewMode, MultiDiffEditorFileListViewModeContext, MultiDiffEditorFilesViewAndPositionMenu, MultiDiffEditorFileListToggleMenu, setMultiDiffEditorFileListPosition, setMultiDiffEditorFileListViewMode, toggleMultiDiffEditorFileList } from '../common/multiDiffEditor.js';
@@ -36,7 +36,7 @@ MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	title: localize('diffView', "Diff View"),
 	group: '1_diff',
 	order: 10,
-	when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(MultiDiffEditor.ID), IsSessionsWindowContext.toNegated()),
+	when: ActiveEditorContext.isEqualTo(MultiDiffEditor.ID),
 });
 
 export class ToggleSyncSplitViewAction extends Action2 {
@@ -55,7 +55,6 @@ export class ToggleSyncSplitViewAction extends Action2 {
 				order: 20,
 				when: ContextKeyExpr.and(
 					ActiveEditorContext.isEqualTo(MultiDiffEditor.ID),
-					IsSessionsWindowContext.toNegated(),
 					ContextKeyExpr.notEquals('config.diffEditor.renderSideBySide', false),
 				),
 			},
@@ -70,7 +69,7 @@ export class ToggleSyncSplitViewAction extends Action2 {
 
 // The Agents window offers Toggle Details instead of Toggle Files, and contributes
 // the Files View & Position submenu to the editor title menu of its chat windows.
-const filesViewWhen = ContextKeyExpr.and(ActiveMultiDiffEditorHasFileListContext, IsSessionsWindowContext.toNegated());
+const filesViewWhen = ActiveMultiDiffEditorHasFileListContext;
 
 // Toggle Files, with a dropdown that switches the list between a list and a tree, and puts it on either side of the diffs.
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
@@ -366,10 +365,9 @@ export class CollapseAllAction extends Action2 {
 			icon: Codicon.collapseAll,
 			precondition: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.not('multiDiffEditorAllCollapsed')),
 			menu: [
-				// In the agents window this action lives in the editor header overflow (...) menu instead of as a primary toolbar icon.
 				{
 					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.not('multiDiffEditorAllCollapsed'), IsSessionsWindowContext.toNegated()),
+					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.not('multiDiffEditorAllCollapsed')),
 					group: 'navigation',
 					order: 100
 				},
@@ -380,12 +378,6 @@ export class CollapseAllAction extends Action2 {
 					group: 'navigation',
 					order: 100
 				},
-				{
-					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.not('multiDiffEditorAllCollapsed'), IsSessionsWindowContext),
-					group: '4_collapse',
-					order: 10
-				}
 			],
 			f1: true,
 		});
@@ -415,10 +407,9 @@ export class ExpandAllAction extends Action2 {
 			icon: Codicon.expandAll,
 			precondition: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.has('multiDiffEditorAllCollapsed')),
 			menu: [
-				// In the agents window this action lives in the editor header overflow (...) menu instead of as a primary toolbar icon.
 				{
 					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.has('multiDiffEditorAllCollapsed'), IsSessionsWindowContext.toNegated()),
+					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.has('multiDiffEditorAllCollapsed')),
 					group: 'navigation',
 					order: 100
 				},
@@ -429,12 +420,6 @@ export class ExpandAllAction extends Action2 {
 					group: 'navigation',
 					order: 100
 				},
-				{
-					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.has('multiDiffEditorAllCollapsed'), IsSessionsWindowContext),
-					group: '4_collapse',
-					order: 10
-				}
 			],
 			f1: true,
 		});

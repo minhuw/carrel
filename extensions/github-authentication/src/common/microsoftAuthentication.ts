@@ -6,17 +6,11 @@
 import * as vscode from 'vscode';
 
 /**
- * The Microsoft authentication provider contributed by VS Code. We deliberately go through the
- * built-in provider rather than talking to MSAL/WAM directly so that account selection, brokering
- * and consent all behave exactly like every other Microsoft sign in in the product.
+ * The Microsoft authentication provider Carrel removed, kept as an identifier so existing
+ * session-change matching in callers stays inert instead of talking to a provider that no
+ * longer exists. {@link MicrosoftAuthentication} never queries it.
  */
 export const MICROSOFT_PROVIDER_ID = 'microsoft';
-
-/**
- * The Entra audience GitHub accepts as the subject token of the exchange, requested with the
- * `.default` scope so the user consents to whatever the application is already configured for.
- */
-const ENTRA_GITHUB_AUDIENCE_SCOPE = '12f6db80-0741-4a7e-b9c5-b85d737b3a31/.default';
 
 /** A Microsoft Entra access token and the account it was issued to. */
 export interface IMicrosoftToken {
@@ -61,28 +55,15 @@ export interface IMicrosoftAuthentication {
 
 export class MicrosoftAuthentication implements IMicrosoftAuthentication {
 
-	async getToken(request: IMicrosoftTokenRequest): Promise<IMicrosoftToken | undefined> {
-		const session = await vscode.authentication.getSession(
-			MICROSOFT_PROVIDER_ID,
-			[ENTRA_GITHUB_AUDIENCE_SCOPE],
-			optionsFor(request));
-		return session && { token: session.accessToken, account: session.account };
+	// Carrel ships no 'microsoft' authentication provider, so there are no Microsoft accounts
+	// to reach and no Entra token to acquire. Returning `undefined`/empty keeps every caller on
+	// its existing "no Microsoft account" path (falling back to the normal GitHub OAuth flow)
+	// instead of erroring on a missing provider via `vscode.authentication.getSession`.
+	async getToken(_request: IMicrosoftTokenRequest): Promise<IMicrosoftToken | undefined> {
+		return undefined;
 	}
 
 	async getAccounts(): Promise<readonly vscode.AuthenticationSessionAccountInformation[]> {
-		return await vscode.authentication.getAccounts(MICROSOFT_PROVIDER_ID);
+		return [];
 	}
-}
-
-function optionsFor(request: IMicrosoftTokenRequest): vscode.AuthenticationGetSessionOptions {
-	// `silent` cannot be combined with `createIfNone` or anything else that prompts, which is the
-	// whole point of it: the request either resolves from what the provider already has or not at all.
-	if (request.silent) {
-		return { silent: true, account: request.account };
-	}
-	// When the user asks for a different account we must both forget the remembered account
-	// preference and force a brand new session, otherwise the same identity comes back.
-	return request.forceNewSession
-		? { forceNewSession: true, clearSessionPreference: true }
-		: { createIfNone: true, account: request.account };
 }

@@ -171,8 +171,7 @@ suite('MainThreadWorkspace', () => {
 		assert.ok(pushed.length > 0);
 	});
 
-	test('refuses extension folder updates in Agents mode and applies them in Editor mode', async () => {
-		let mode = WorkbenchMode.Agents;
+	test('applies extension folder updates', async () => {
 		instantiationService.stub(IWorkspaceContextService, new class {
 			getWorkspace() { return testWorkspace(URI.file('/work/repo')); }
 			hasWorkspaceData() { return true; }
@@ -180,7 +179,7 @@ suite('MainThreadWorkspace', () => {
 			getWorkbenchState() { return WorkbenchState.FOLDER; }
 			onDidChangeWorkspaceFolders = Event.None;
 			onDidChangeWorkbenchState = Event.None;
-			getWorkbenchMode() { return mode; }
+			getWorkbenchMode() { return WorkbenchMode.Editor; }
 			onDidChangeWorkbenchMode = Event.None;
 		} as unknown as IWorkspaceContextService);
 		const updates: string[][] = [];
@@ -188,18 +187,15 @@ suite('MainThreadWorkspace', () => {
 			updateFolders: async (_index: number, _deleteCount: number, foldersToAdd?: { uri: URI }[]) => { updates.push((foldersToAdd ?? []).map(f => f.uri.path)); }
 		});
 		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({ $initializeWorkspace: () => { }, $acceptWorkspaceData: () => { }, $acceptWorkspaceFolderLocations: () => { } })));
-		const update = () => mtw.$updateWorkspaceFolders('ext', 1, 0, [{ uri: URI.file('/work/other') }]).then(() => 'applied', () => 'refused');
 
-		const inAgentsMode = await update();
-		mode = WorkbenchMode.Editor;
-		const inEditorMode = await update();
+		await mtw.$updateWorkspaceFolders('ext', 1, 0, [{ uri: URI.file('/work/other') }]);
 
-		assert.deepStrictEqual({ inAgentsMode, inEditorMode, updates }, { inAgentsMode: 'refused', inEditorMode: 'applied', updates: [['/work/other']] });
+		assert.deepStrictEqual(updates, [['/work/other']]);
 	});
 
 	test('sends the workbench mode even when there is no workspace data', async () => {
 		const modeChanged = disposables.add(new Emitter<WorkbenchMode>());
-		let mode = WorkbenchMode.Agents;
+		const mode = WorkbenchMode.Editor;
 		instantiationService.stub(IWorkspaceContextService, new class {
 			getWorkspace() { return testWorkspace(); }
 			hasWorkspaceData() { return false; }
@@ -217,10 +213,8 @@ suite('MainThreadWorkspace', () => {
 			$acceptWorkspaceFolderLocations: () => { }
 		})));
 		await new Promise<void>(resolve => setTimeout(resolve, 0));
-		mode = WorkbenchMode.Editor;
-		modeChanged.fire(mode);
 
-		assert.deepStrictEqual(received, [{ data: null, mode: WorkbenchMode.Agents }, { data: null, mode: WorkbenchMode.Editor }]);
+		assert.deepStrictEqual(received, [{ data: null, mode: WorkbenchMode.Editor }]);
 	});
 	suite('location resolution lifetime', () => {
 

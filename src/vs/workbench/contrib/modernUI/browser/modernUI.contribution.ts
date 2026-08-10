@@ -19,7 +19,7 @@ import { DEFAULT_PANE_HEADER_SIZE, setGlobalPaneHeaderSize } from '../../../../b
 import { CONNECTED_EDITOR_TABS_CLASS } from '../../../browser/parts/editor/editor.js';
 import { LayoutDensityMenu } from '../../../browser/actions/layoutDensityActions.js';
 import { registerEdgeScrollbar } from './edgeScrollbar.js';
-import { IsSessionsWindowContext, TitleBarVisibleContext } from '../../../common/contextkeys.js';
+import { TitleBarVisibleContext } from '../../../common/contextkeys.js';
 
 /** Reduced scrollbar size (px) applied when Modern UI is on. */
 const MODERN_UI_SCROLLBAR_SIZE = 8;
@@ -79,8 +79,7 @@ MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
 		ContextKeyExpr.or(
 			ContextKeyExpr.notEquals(`config.${LayoutSettings.NAMED_LAYOUTS}`, true),
 			ContextKeyExpr.equals(`config.${LayoutSettings.LAYOUT_ACTIONS}`, false),
-			TitleBarVisibleContext.negate(),
-			IsSessionsWindowContext
+			TitleBarVisibleContext.negate()
 		)
 	),
 });

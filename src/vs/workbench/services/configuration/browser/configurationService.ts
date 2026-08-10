@@ -220,7 +220,7 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	}
 
 	public getWorkbenchMode(): WorkbenchMode {
-		return this.workbenchMode;
+		return WorkbenchMode.Editor;
 	}
 
 	/**
@@ -228,6 +228,10 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	 * edits, so none interleave with it.
 	 */
 	public setWorkbenchMode(mode: WorkbenchMode): Promise<void> {
+		// Carrel has no agents window: the mode is always Editor, so setting it changes nothing.
+		if (mode !== WorkbenchMode.Editor) {
+			return Promise.resolve();
+		}
 		return this.workspaceEditingQueue.queue(async () => {
 			if (this.workbenchMode === mode) {
 				return;

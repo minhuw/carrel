@@ -586,7 +586,7 @@ suite('WorkspaceContextService - Folder', () => {
 		assert.deepStrictEqual({ state: testObject.getWorkbenchState(), folder: testObject.getWorkspace().folders[0].uri.toString() }, { state: WorkbenchState.FOLDER, folder: folder.toString() });
 	});
 
-	test('setWorkbenchMode() changes only the mode, and initialize() keeps it', async () => {
+	test('setWorkbenchMode() keeps the editor mode: Carrel has no agents mode, and initialize() keeps it', async () => {
 		const workspace = await createShowWorkspace('a', ['ShowA'], {});
 		const events: string[] = [];
 		disposables.add(testObject.onDidChangeWorkbenchMode(mode => events.push(`mode:${mode}`)));
@@ -601,9 +601,9 @@ suite('WorkspaceContextService - Folder', () => {
 		await testObject.setWorkbenchMode(WorkbenchMode.Editor);
 
 		assert.deepStrictEqual({ shown, mode: testObject.getWorkbenchMode(), events }, {
-			shown: WorkbenchMode.Agents,
+			shown: WorkbenchMode.Editor,
 			mode: WorkbenchMode.Editor,
-			events: [`mode:${WorkbenchMode.Agents}`, 'folders', 'folders', `mode:${WorkbenchMode.Editor}`],
+			events: ['folders', 'folders'],
 		});
 	});
 });

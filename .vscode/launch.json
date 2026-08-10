@@ -55,17 +55,6 @@
 		{
 			"type": "node",
 			"request": "attach",
-			"name": "Attach to Agent Host Process",
-			"port": 5878,
-			"restart": true,
-			"timeout": 0,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
 			"name": "Attach to CLI Process",
 			"port": 5874,
 			"outFiles": [
@@ -703,8 +692,7 @@
 				"Launch VS Code Internal",
 				"Attach to Main Process",
 				"Attach to Extension Host",
-				"Attach to Shared Process",
-				"Attach to Agent Host Process"
+				"Attach to Shared Process"
 			],
 			"preLaunchTask": "Ensure Prelaunch Dependencies",
 			"presentation": {
@@ -719,8 +707,7 @@
 				"Launch VS Code Agents Internal",
 				"Attach to Main Process",
 				"Attach to Extension Host",
-				"Attach to Shared Process",
-				"Attach to Agent Host Process"
+				"Attach to Shared Process"
 			],
 			"preLaunchTask": "Ensure Prelaunch Dependencies",
 			"presentation": {
@@ -795,16 +782,6 @@
 			"configurations": [
 				"Launch VS Code Internal",
 				"Attach to Main Process"
-			],
-			"preLaunchTask": "Ensure Prelaunch Dependencies"
-		},
-		{
-			"name": "Renderer and Agent Host processes",
-			"stopAll": true,
-			"configurations": [
-				"Launch VS Code Internal",
-				"Attach to Main Process",
-				"Attach to Agent Host Process"
 			],
 			"preLaunchTask": "Ensure Prelaunch Dependencies"
 		},

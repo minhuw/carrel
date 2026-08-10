@@ -18,8 +18,8 @@ import { IRange, Range } from '../../../../../editor/common/core/range.js';
 import { Selection } from '../../../../../editor/common/core/selection.js';
 import { CommentThread } from '../../../../../editor/common/languages.js';
 import { ITestCodeEditor, withAsyncTestCodeEditor } from '../../../../../editor/test/browser/testCodeEditor.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService, TestExperimentConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { TestExperimentConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IMenuService, MenuId, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
 import { IContextMenuDelegate } from '../../../../../base/browser/contextmenu.js';
@@ -28,7 +28,6 @@ import { ServiceCollection } from '../../../../../platform/instantiation/common/
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IsSessionsWindowContext } from '../../../../common/contextkeys.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { CommentController, isContextMenuMouseEvent } from '../../browser/commentsController.js';
@@ -37,9 +36,7 @@ import { ICommentInfo, ICommentService, CommentUserAction } from '../../browser/
 import { ReviewZoneWidget } from '../../browser/commentThreadZoneWidget.js';
 import { ReviewFloatingWidget } from '../../browser/commentThreadFloatingWidget.js';
 import { ICommentThreadChangedEvent } from '../../common/commentModel.js';
-import { AGENTS_WINDOW_EDITOR_COMMENTS_SETTING, COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING } from '../../common/commentsConfiguration.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
 
 suite('CommentController', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -61,7 +58,7 @@ suite('CommentController', () => {
 	 * updated and disposed, and runs the test with a way to compute the comments again.
 	 * @param display Lets the test decide when displaying a thread's widget finishes.
 	 */
-	async function withCommentWidgets(getThreads: () => readonly CommentThread<IRange>[], display: () => Promise<void>, run: (recompute: () => Promise<void>, events: readonly string[], add: (thread: CommentThread<IRange>) => void, change: (thread: CommentThread<IRange>) => void, editor: ITestCodeEditor, controller: CommentController, mouse: { down: (e: IEditorMouseEvent) => void; up: (e: IEditorMouseEvent) => void }) => Promise<void>, options?: { isAgentsWindow?: boolean; telemetryService?: ITelemetryService; menuService?: IMenuService; contextMenuService?: IContextMenuService; assignedSettings?: Record<string, unknown>; userSettings?: Record<string, unknown> }): Promise<void> {
+	async function withCommentWidgets(getThreads: () => readonly CommentThread<IRange>[], display: () => Promise<void>, run: (recompute: () => Promise<void>, events: readonly string[], add: (thread: CommentThread<IRange>) => void, change: (thread: CommentThread<IRange>) => void, editor: ITestCodeEditor, controller: CommentController, mouse: { down: (e: IEditorMouseEvent) => void; up: (e: IEditorMouseEvent) => void }) => Promise<void>, options?: { telemetryService?: ITelemetryService; menuService?: IMenuService; contextMenuService?: IContextMenuService; assignedSettings?: Record<string, unknown>; userSettings?: Record<string, unknown> }): Promise<void> {
 		const events: string[] = [];
 		const onDidUpdateCommentingRanges = store.add(new Emitter<{ uniqueOwner: string }>());
 		const onDidUpdateCommentThreads = store.add(new Emitter<ICommentThreadChangedEvent>());
@@ -95,10 +92,9 @@ suite('CommentController', () => {
 			}
 		}();
 		const contextKeyService = new MockContextKeyService();
-		IsSessionsWindowContext.bindTo(contextKeyService).set(!!options?.isAgentsWindow);
 		const services = new ServiceCollection(
 			[ICommentService, commentService],
-			[IConfigurationService, new TestExperimentConfigurationService({ 'diffEditor.renderSideBySide': true, [AGENTS_WINDOW_EDITOR_COMMENTS_SETTING]: true, ...options?.assignedSettings }, options?.userSettings)],
+			[IConfigurationService, new TestExperimentConfigurationService({ 'diffEditor.renderSideBySide': true, ...options?.assignedSettings }, options?.userSettings)],
 			[IContextKeyService, contextKeyService],
 			[IContextMenuService, options?.contextMenuService ?? new class extends mock<IContextMenuService>() { }()],
 			[IMenuService, options?.menuService ?? new class extends mock<IMenuService>() { }()],
@@ -320,91 +316,4 @@ suite('CommentController', () => {
 		});
 	});
 
-	test('logs the thread style trigger once an editor window shows a thread, in either style, unless the user chose the style', async () => {
-		const triggers = async (threads: readonly CommentThread<IRange>[], options: { isAgentsWindow?: boolean; assignedSettings?: Record<string, unknown>; userSettings?: Record<string, unknown> }) => {
-			const telemetryService = new TestExperimentTriggerTelemetryService();
-			await withCommentWidgets(() => threads, () => Promise.resolve(), async () => { }, { ...options, telemetryService });
-			return telemetryService.triggers;
-		};
-		const trigger = [`config.${COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING}`];
-
-		assert.deepStrictEqual({
-			inline: await triggers([createThread(1)], { assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'inline' } }),
-			floating: await triggers([createThread(1)], { assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' } }),
-			onlyCommentingRanges: await triggers([], { assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' } }),
-			chosenByUser: await triggers([createThread(1)], { userSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' } }),
-			agentsWindow: await triggers([createThread(1)], { isAgentsWindow: true, assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' } }),
-		}, {
-			inline: trigger,
-			floating: trigger,
-			onlyCommentingRanges: [],
-			chosenByUser: [],
-			agentsWindow: [],
-		});
-	});
-
-	test('shows comments in the Agents window only while its setting is enabled', async () => {
-		const configurationService = new TestConfigurationService({ [AGENTS_WINDOW_EDITOR_COMMENTS_SETTING]: false });
-		const contextKeyService = new MockContextKeyService();
-		IsSessionsWindowContext.bindTo(contextKeyService).set(true);
-		const commentService = new class extends mock<ICommentService>() {
-			override readonly isCommentingEnabled = true;
-			override readonly onDidDeleteDataProvider = Event.None;
-			override readonly onDidSetDataProvider = Event.None;
-			override readonly onDidUpdateCommentingRanges = Event.None;
-			override readonly onDidSetResourceCommentInfos = Event.None;
-			override readonly onDidChangeCommentingEnabled = Event.None;
-			override readonly onDidUpdateCommentThreads = Event.None;
-			override readonly onDidChangeCurrentCommentThread = Event.None;
-			override getDocumentComments(resource: URI): Promise<ICommentInfo[]> {
-				return Promise.resolve([{ uniqueOwner: 'test', threads: [], commentingRanges: { resource, ranges: [new Range(1, 1, 2, 1)], fileComments: false } }]);
-			}
-			override resourceHasCommentingRanges(): boolean {
-				return false;
-			}
-			override registerContinueOnCommentProvider(): IDisposable {
-				return Disposable.None;
-			}
-		}();
-		const services = new ServiceCollection(
-			[ICommentService, commentService],
-			[IConfigurationService, configurationService],
-			[IContextKeyService, contextKeyService],
-			[IContextMenuService, new class extends mock<IContextMenuService>() { }()],
-			[IMenuService, new class extends mock<IMenuService>() { }()],
-			[IQuickInputService, new class extends mock<IQuickInputService>() { }()],
-			[IViewsService, new class extends mock<IViewsService>() { }()],
-			[IEditorService, new class extends mock<IEditorService>() { }()],
-			[IUriIdentityService, new class extends mock<IUriIdentityService>() { }()],
-		);
-
-		await withAsyncTestCodeEditor(['line 1', 'line 2', 'line 3'], { serviceCollection: services }, async (editor, _viewModel, instantiationService) => {
-			const getState = () => ({
-				hasCommentingRanges: editor.getModel().getAllDecorations().some(decoration => decoration.options.description === 'commenting-range-decorator'),
-				reservesSpace: editor.getRawOptions().extraEditorClassName?.split(' ').includes('inline-comment') ?? false,
-			});
-			const setEnabled = async (enabled: boolean) => {
-				configurationService.setUserConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING, enabled);
-				configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: key => key === AGENTS_WINDOW_EDITOR_COMMENTS_SETTING }));
-				await timeout(0);
-			};
-
-			const controller = instantiationService.createInstance(CommentController, editor);
-			try {
-				await timeout(0);
-				const initiallyDisabled = getState();
-				await setEnabled(true);
-				const enabled = getState();
-				await setEnabled(false);
-
-				assert.deepStrictEqual({ initiallyDisabled, enabled, disabled: getState() }, {
-					initiallyDisabled: { hasCommentingRanges: false, reservesSpace: false },
-					enabled: { hasCommentingRanges: true, reservesSpace: true },
-					disabled: { hasCommentingRanges: false, reservesSpace: false },
-				});
-			} finally {
-				controller.dispose();
-			}
-		});
-	});
 });

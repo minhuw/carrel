@@ -13,7 +13,6 @@ import { FileAccess } from '../../../base/common/network.js';
 import { IWindowsMainService } from '../../windows/electron-main/windows.js';
 import Severity from '../../../base/common/severity.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
-import { toAssignmentContextTelemetry } from '../../telemetry/common/assignmentContext.js';
 import { ICodeWindow } from '../../window/electron-main/window.js';
 import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService.js';
 import { removeDangerousEnvVariables, restoreSnapExportedVariables } from '../../../base/common/processes.js';
@@ -156,12 +155,11 @@ export interface IUtilityProcessInfo {
  * How crashes of a utility process are attributed to the window it belongs to.
  */
 interface IWindowTelemetryAttribution {
-	readonly assignmentContext: string | undefined;
 	readonly isAgentsWindow: boolean;
 }
 
 function toWindowTelemetryAttribution(window: ICodeWindow): IWindowTelemetryAttribution {
-	return { assignmentContext: window.assignmentContext, isAgentsWindow: !!window.config?.isSessionsWindow };
+	return { isAgentsWindow: !!window.config?.isSessionsWindow };
 }
 
 export class UtilityProcess extends Disposable {
@@ -388,8 +386,7 @@ export class UtilityProcess extends Disposable {
 					type: configuration.type,
 					reason: details.reason,
 					code: details.exitCode,
-					isAgentsWindow: !!attribution?.isAgentsWindow,
-					...toAssignmentContextTelemetry(attribution?.assignmentContext)
+					isAgentsWindow: !!attribution?.isAgentsWindow
 				});
 
 				// Event

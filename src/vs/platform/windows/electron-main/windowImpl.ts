@@ -30,7 +30,6 @@ import { IIPCObjectUrl, IProtocolMainService } from '../../protocol/electron-mai
 import { resolveMarketplaceHeaders } from '../../externalServices/common/marketplace.js';
 import { IApplicationStorageMainService, IStorageMainService } from '../../storage/electron-main/storageMainService.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
-import { toAssignmentContextTelemetry } from '../../telemetry/common/assignmentContext.js';
 import { ThemeIcon } from '../../../base/common/themables.js';
 import { IThemeMainService } from '../../theme/electron-main/themeMainService.js';
 import { getMenuBarVisibility, IFolderToOpen, INativeWindowConfiguration, IWindowSettings, IWorkspaceToOpen, MenuBarVisibility, hasNativeTitlebar, useNativeFullScreen, DEFAULT_CUSTOM_TITLEBAR_HEIGHT, TitlebarStyle, MenuSettings, getMacOSWindowControlsPosition } from '../../window/common/window.js';
@@ -950,13 +949,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		return this.readyState === ReadyState.READY;
 	}
 
-	private _assignmentContext: string | undefined;
-	get assignmentContext(): string | undefined { return this._assignmentContext; }
-
-	setAssignmentContext(assignmentContext: string | undefined): void {
-		this._assignmentContext = assignmentContext;
-	}
-
 	get whenClosedOrLoaded(): Promise<void> {
 		return new Promise<void>(resolve => {
 
@@ -1095,8 +1087,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 			type,
 			reason: details?.reason,
 			code: details?.exitCode,
-			isAgentsWindow: !!this._config?.isSessionsWindow,
-			...toAssignmentContextTelemetry(this._assignmentContext)
+			isAgentsWindow: !!this._config?.isSessionsWindow
 		});
 
 		// Inform User if non-recoverable
@@ -1417,10 +1408,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
 		// Event
 		this._onWillLoad.fire({ workspace: configuration.workspace, reason: options.isReload ? LoadReason.RELOAD : wasLoaded ? LoadReason.LOAD : LoadReason.INITIAL });
-
-		// The new workbench sends its own assignment context. Clear it only now,
-		// so listeners of the event still see the one of the outgoing workbench.
-		this._assignmentContext = undefined;
 	}
 
 	private updateConfiguration(configuration: INativeWindowConfiguration, options: ILoadOptions): void {

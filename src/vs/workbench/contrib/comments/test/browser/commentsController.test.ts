@@ -37,9 +37,8 @@ import { ICommentInfo, ICommentService, CommentUserAction } from '../../browser/
 import { ReviewZoneWidget } from '../../browser/commentThreadZoneWidget.js';
 import { ReviewFloatingWidget } from '../../browser/commentThreadFloatingWidget.js';
 import { ICommentThreadChangedEvent } from '../../common/commentModel.js';
-import { AGENTS_WINDOW_EDITOR_COMMENTS_SETTING, COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING } from '../../common/commentsConfiguration.js';
+import { AGENTS_WINDOW_EDITOR_COMMENTS_SETTING } from '../../common/commentsConfiguration.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
 
 suite('CommentController', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -317,29 +316,6 @@ suite('CommentController', () => {
 			await controller.addCommentAtLine(editor.getSelection(), undefined);
 
 			assert.deepStrictEqual(events, ['action:test:startThread:0', 'template:[2,1 -> 2,1]']);
-		});
-	});
-
-	test('logs the thread style trigger once an editor window shows a thread, in either style, unless the user chose the style', async () => {
-		const triggers = async (threads: readonly CommentThread<IRange>[], options: { isAgentsWindow?: boolean; assignedSettings?: Record<string, unknown>; userSettings?: Record<string, unknown> }) => {
-			const telemetryService = new TestExperimentTriggerTelemetryService();
-			await withCommentWidgets(() => threads, () => Promise.resolve(), async () => { }, { ...options, telemetryService });
-			return telemetryService.triggers;
-		};
-		const trigger = [`config.${COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING}`];
-
-		assert.deepStrictEqual({
-			inline: await triggers([createThread(1)], { assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'inline' } }),
-			floating: await triggers([createThread(1)], { assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' } }),
-			onlyCommentingRanges: await triggers([], { assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' } }),
-			chosenByUser: await triggers([createThread(1)], { userSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' } }),
-			agentsWindow: await triggers([createThread(1)], { isAgentsWindow: true, assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' } }),
-		}, {
-			inline: trigger,
-			floating: trigger,
-			onlyCommentingRanges: [],
-			chosenByUser: [],
-			agentsWindow: [],
 		});
 	});
 

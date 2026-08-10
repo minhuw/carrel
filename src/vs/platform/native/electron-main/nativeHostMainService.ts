@@ -58,7 +58,6 @@ import { CancellationTokenSource } from '../../../base/common/cancellation.js';
 import { GPUCompositingState } from './gpuCompositingState.js';
 import { isOnBatteryPower, isPowerSaveBlockerStarted, onDidChangeOnBatteryPower, startPowerSaveBlocker, stopPowerSaveBlocker } from './power.js';
 import { MouseMoveForwarder } from './mouseMoveForwarder.js';
-import { isValidAssignmentContext } from '../../telemetry/common/assignmentContext.js';
 
 /**
  * Whether a window that ignores mouse events needs a {@link MouseMoveForwarder} to receive mouse moves: on Windows, Electron 43
@@ -1342,15 +1341,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#endregion
 
-
-	//#region Telemetry
-
-	async setWindowAssignmentContext(windowId: number | undefined, assignmentContext: string | undefined): Promise<void> {
-		const window = this.codeWindowById(windowId);
-		window?.setAssignmentContext(typeof assignmentContext === 'string' && isValidAssignmentContext(assignmentContext) ? assignmentContext : undefined);
-	}
-
-	//#endregion
 
 
 	//#region Connectivity

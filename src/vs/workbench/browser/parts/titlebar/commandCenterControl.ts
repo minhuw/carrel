@@ -26,8 +26,6 @@ import { IEditorGroupsService } from '../../../services/editor/common/editorGrou
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 
-const AGENT_STATUS_ENABLED_SETTING = 'chat.agentsControl.enabled';
-
 export class CommandCenterControl {
 
 	private readonly _disposables = new DisposableStore();
@@ -163,13 +161,11 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 							container.role = 'button';
 							container.setAttribute('aria-description', this.getTooltip());
 
-							// When agent control mode is 'compact', hide search icon and left-align the label
-							// Backward compat: the old boolean setting (true) and the new default (undefined) both map to compact
+							// Carrel removed the chat.agentsControl setting; its default (undefined)
+							// mapped to compact mode, so preserve that path unconditionally.
 							const aiCustomizationsDisabled = that._configurationService.getValue<boolean>('disableAICustomizations') === true
 								|| that._configurationService.getValue<boolean>('workbench.disableAICustomizations') === true;
-							const forcedHidden = aiCustomizationsDisabled;
-							const agentControlValue = that._configurationService.getValue(AGENT_STATUS_ENABLED_SETTING);
-							const isCompactMode = !forcedHidden && (agentControlValue === true || agentControlValue === undefined || agentControlValue === 'compact');
+							const isCompactMode = !aiCustomizationsDisabled;
 							container.classList.toggle('compact-mode', isCompactMode);
 
 							const action = this.action;

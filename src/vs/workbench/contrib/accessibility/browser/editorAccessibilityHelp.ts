@@ -113,10 +113,6 @@ class EditorAccessibilityHelpProvider extends Disposable implements IAccessibleV
 		content.push(AccessibilityHelpNLS.intellisense);
 		content.push(AccessibilityHelpNLS.showOrFocusHover);
 		content.push(AccessibilityHelpNLS.goToSymbol);
-		content.push(AccessibilityHelpNLS.startDebugging);
-		content.push(AccessibilityHelpNLS.setBreakpoint);
-		content.push(AccessibilityHelpNLS.debugExecuteSelection);
-		content.push(AccessibilityHelpNLS.addToWatch);
 		return content.join('\n');
 	}
 }

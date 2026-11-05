@@ -14,20 +14,15 @@ export function isFileInRepo(repository: Repository, file: vscode.Uri): boolean 
 			file.path.substring(repository.rootUri.path.length).startsWith('/'));
 }
 
-const SUPPORTED_LINK_SCHEMES: ReadonlySet<string> = new Set(['file', 'vscode-remote', 'vscode-notebook-cell', 'git']);
+const SUPPORTED_LINK_SCHEMES: ReadonlySet<string> = new Set(['file', 'vscode-remote', 'git']);
 
 /**
  * The file in a repository that a resource shows, or `undefined` when the resource is not a file in a repository.
  * A `git:` resource, such as the HEAD side of a diff, carries the path of its file in its query: its own path can have a suffix, such as `.git`.
- * A notebook cell has its scheme whatever its notebook's, so it is a file in a repository only when its notebook is, which an untitled notebook is not.
  */
 function getLinkFileUri(uri: vscode.Uri): vscode.Uri | undefined {
 	if (!SUPPORTED_LINK_SCHEMES.has(uri.scheme)) {
 		return undefined;
-	}
-	if (uri.scheme === 'vscode-notebook-cell') {
-		const notebook = vscode.workspace.notebookDocuments.find(notebook => notebook.getCells().some(cell => cell.document.uri.toString() === uri.toString()));
-		return notebook && getLinkFileUri(notebook.uri) ? uri : undefined;
 	}
 	if (uri.scheme !== 'git') {
 		return uri;
@@ -69,12 +64,6 @@ interface IFilePosition {
 	range: vscode.Range | undefined;
 }
 
-interface INotebookPosition {
-	type: LinkType.Notebook;
-	uri: vscode.Uri;
-	cellIndex: number;
-	range: vscode.Range | undefined;
-}
 
 interface EditorLineNumberContext {
 	uri: vscode.Uri;
@@ -92,7 +81,7 @@ function extractContext(context: LinkContext): { fileUri: vscode.Uri | undefined
 	}
 }
 
-function getFileAndPosition(context: LinkContext): IFilePosition | INotebookPosition | undefined {
+function getFileAndPosition(context: LinkContext): IFilePosition | undefined {
 	let range: vscode.Range | undefined;
 
 	const { fileUri, lineNumber } = extractContext(context);
@@ -100,25 +89,9 @@ function getFileAndPosition(context: LinkContext): IFilePosition | INotebookPosi
 	const uri = fileUri ?? (activeUri && isSupportedLinkResource(activeUri) ? activeUri : undefined);
 
 	if (uri) {
-		if (uri.scheme === 'vscode-notebook-cell' && vscode.window.activeNotebookEditor?.notebook.uri.fsPath === uri.fsPath) {
-			// if the active editor is a notebook editor and the focus is inside any a cell text editor
-			// generate deep link for text selection for the notebook cell.
-			const cell = vscode.window.activeNotebookEditor.notebook.getCells().find(cell => cell.document.uri.fragment === uri?.fragment);
-			const cellIndex = cell?.index ?? vscode.window.activeNotebookEditor.selection.start;
-
-			const range = getRangeOrSelection(lineNumber);
-			return { type: LinkType.Notebook, uri, cellIndex, range };
-		} else {
-			// the active editor is a text editor
-			range = getRangeOrSelection(lineNumber);
-			return { type: LinkType.File, uri, range };
-		}
-	}
-
-	const notebookEditor = vscode.window.activeNotebookEditor;
-	if (notebookEditor && isSupportedLinkResource(notebookEditor.notebook.uri)) {
-		// if the active editor is a notebook editor but the focus is not inside any cell text editor, generate deep link for the cell selection in the notebook document.
-		return { type: LinkType.Notebook, uri: notebookEditor.notebook.uri, cellIndex: notebookEditor.selection.start, range: undefined };
+		// Carrel: notebooks removed — text editor permalinks only.
+		range = getRangeOrSelection(lineNumber);
+		return { type: LinkType.File, uri, range };
 	}
 
 	return undefined;
@@ -135,22 +108,6 @@ export function rangeString(range: vscode.Range | undefined) {
 		return '';
 	}
 	let hash = `#L${range.start.line + 1}`;
-	if (range.start.line !== range.end.line) {
-		hash += `-L${range.end.line + 1}`;
-	}
-	return hash;
-}
-
-export function notebookCellRangeString(index: number | undefined, range: vscode.Range | undefined) {
-	if (index === undefined) {
-		return '';
-	}
-
-	if (!range) {
-		return `#C${index + 1}`;
-	}
-
-	let hash = `#C${index + 1}:L${range.start.line + 1}`;
 	if (range.start.line !== range.end.line) {
 		hash += `-L${range.end.line + 1}`;
 	}
@@ -180,7 +137,7 @@ export async function getLink(gitAPI: GitAPI, useSelection: boolean, shouldEnsur
 	}
 
 	const fileAndPosition = getFileAndPosition(context);
-	if (!fileAndPosition && !repositoryFallback && (vscode.window.activeTextEditor || vscode.window.activeNotebookEditor)) {
+	if (!fileAndPosition && !repositoryFallback && vscode.window.activeTextEditor) {
 		// The active editor shows a resource that is not a file in a repository.
 		return undefined;
 	}
@@ -222,9 +179,7 @@ export async function getLink(gitAPI: GitAPI, useSelection: boolean, shouldEnsur
 	}
 
 	const encodedFilePath = encodeURIComponentExceptSlashes(linkFileUri.path.substring(gitRepo.rootUri.path.length));
-	const fileSegments = fileAndPosition.type === LinkType.File
-		? (useSelection ? `${encodedFilePath}${useRange ? rangeString(fileAndPosition.range) : ''}` : '')
-		: (useSelection ? `${encodedFilePath}${useRange ? notebookCellRangeString(fileAndPosition.cellIndex, fileAndPosition.range) : ''}` : '');
+	const fileSegments = useSelection ? `${encodedFilePath}${useRange ? rangeString(fileAndPosition.range) : ''}` : '';
 
 	return `${uriWithoutFileSegments}${fileSegments}`;
 }

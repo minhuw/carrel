@@ -18,7 +18,6 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 import { EditorExtensions, IEditorFactoryRegistry, IEditorSerializer } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { RuntimeExtensionsInput } from '../common/runtimeExtensionsInput.js';
-import { DebugExtensionHostInNewWindowAction, DebugExtensionsContribution, DebugRendererInNewWindowAction, DebugExtensionHostAndRendererAction } from './debugExtensionHostAction.js';
 import { ExtensionHostProfileService } from './extensionProfileService.js';
 import { CleanUpExtensionsFolderAction, OpenExtensionsFolderAction } from './extensionsActions.js';
 import { ExtensionsAutoProfiler } from './extensionsAutoProfiler.js';
@@ -73,13 +72,9 @@ registerWorkbenchContribution2(ExtensionsContributions.ID, ExtensionsContributio
 registerWorkbenchContribution2(ExtensionsAutoProfiler.ID, ExtensionsAutoProfiler, WorkbenchPhase.Eventually);
 registerWorkbenchContribution2(RemoteExtensionsInitializerContribution.ID, RemoteExtensionsInitializerContribution, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(InstallRemoteExtensionsContribution.ID, InstallRemoteExtensionsContribution, WorkbenchPhase.AfterRestored);
-registerWorkbenchContribution2(DebugExtensionsContribution.ID, DebugExtensionsContribution, WorkbenchPhase.AfterRestored);
 
 // Register Commands
 
-registerAction2(DebugExtensionHostInNewWindowAction);
-registerAction2(DebugRendererInNewWindowAction);
-registerAction2(DebugExtensionHostAndRendererAction);
 registerAction2(StartExtensionHostProfileAction);
 registerAction2(StopExtensionHostProfileAction);
 registerAction2(SaveExtensionHostProfileAction);

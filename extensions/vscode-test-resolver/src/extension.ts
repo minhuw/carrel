@@ -23,7 +23,6 @@ const enum CharCode {
 let outputChannel: vscode.OutputChannel;
 
 const SLOWED_DOWN_CONNECTION_DELAY = 800;
-const agentHostBridgeConnectionTokenEnvironmentVariable = 'VSCODE_AGENT_HOST_BRIDGE_CONNECTION_TOKEN';
 /**
  * A shell command that starts a Linux server in WSL with its own data and log directories, to which the resolver appends
  * its server arguments. When set on Windows, the resolver also resolves `wsl+<distribution>` authorities with it.
@@ -177,37 +176,6 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 
 			commandArgs.push('--connection-token', connectionToken);
-
-			const agentHostPort = getConfiguration('agentHostPort');
-			const agentHostBridgePort = getConfiguration('agentHostBridgePort');
-			if (
-				typeof agentHostPort === 'number' && agentHostPort > 0 &&
-				typeof agentHostBridgePort === 'number' && agentHostBridgePort > 0
-			) {
-				// `agentHostPort` spawns an agent host inside the server;
-				// `agentHostBridgePort` bridges the renderer to an
-				// externally-running one. They contradict each other —
-				// reject up front so the user notices instead of getting
-				// two agent hosts and silently confusing failure modes.
-				throw new Error(
-					`testResolver: 'agentHostPort' and 'agentHostBridgePort' are mutually exclusive. ` +
-					`Configure at most one (got port=${agentHostPort}, bridge=${agentHostBridgePort}).`
-				);
-			}
-			if (typeof agentHostPort === 'number' && agentHostPort > 0) {
-				commandArgs.push('--agent-host-port', String(agentHostPort));
-			}
-
-			// Bridge to an externally-running agent host (e.g. one started
-			// by `code agent host`). Mutually exclusive with `agentHostPort`
-			// — that one spawns its own agent host.
-			if (typeof agentHostBridgePort === 'number' && agentHostBridgePort > 0) {
-				commandArgs.push('--agent-host-bridge-port', String(agentHostBridgePort));
-			}
-			const agentHostBridgeToken = getConfiguration('agentHostBridgeConnectionToken');
-			if (typeof agentHostBridgeToken === 'string' && agentHostBridgeToken) {
-				env[agentHostBridgeConnectionTokenEnvironmentVariable] = agentHostBridgeToken;
-			}
 
 			if (wslDistribution) {
 				const wsl = path.join(process.env['SystemRoot'] ?? 'C:\\Windows', 'System32', 'wsl.exe');

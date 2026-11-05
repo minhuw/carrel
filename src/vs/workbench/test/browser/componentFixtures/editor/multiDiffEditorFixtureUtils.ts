@@ -31,7 +31,6 @@ import { IWorkspace, IWorkspaceContextService } from '../../../../../platform/wo
 import { ResourceLabel } from '../../../../browser/labels.js';
 import { ISCMViewService } from '../../../../contrib/scm/common/scm.js';
 import { IDecorationsService } from '../../../../services/decorations/common/decorations.js';
-import { INotebookDocumentService } from '../../../../services/notebook/common/notebookDocumentService.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';
 import { ComponentFixtureContext, createEditorServices, createTextModel, registerWorkbenchServices } from '../fixtureUtils.js';
 import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
@@ -129,7 +128,6 @@ export function createMultiDiffEditorFixtureServices(disposableStore: Disposable
 			reg.defineInstance(IDecorationsService, new class extends mock<IDecorationsService>() { override onDidChangeDecorations = Event.None; }());
 			reg.defineInstance(ITextFileService, new class extends mock<ITextFileService>() { override readonly untitled = new class extends mock<ITextFileService['untitled']>() { override readonly onDidChangeLabel = Event.None; }(); }());
 			reg.defineInstance(IWorkspaceContextService, new class extends mock<IWorkspaceContextService>() { override onDidChangeWorkspaceFolders = Event.None; override getWorkspace(): IWorkspace { return testIWorkspace({ id: '', folders: [], configuration: undefined }); } }());
-			reg.definePartialInstance(INotebookDocumentService, { getNotebook: () => undefined });
 			reg.define(IListService, ListService);
 			// The file list shows the structural changes of files while the Source Control view does.
 			reg.definePartialInstance(ISCMViewService, { showStructuralDiff: constObservable(showStructuralDiff) });

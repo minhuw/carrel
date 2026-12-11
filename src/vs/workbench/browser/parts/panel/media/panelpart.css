@@ -171,3 +171,32 @@
 .monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.checked.clicked:focus .active-item-indicator:before {
 	display: none;
 }
+
+/*
+ * Carrel: panel title right-edge parity (classic scope only).
+ *
+ * The separator action between the view actions and the global actions
+ * renders with --vscode-disabledForeground at 60%+ alpha in the stock
+ * themes, which reads as a hard vertical rule; in Cursor's panel title
+ * no separator line is visible (its stroke is at hairline level), so
+ * make the separator transparent here and keep only its spacing. HC
+ * themes keep the stock separator for boundary legibility.
+ *
+ * The maximize action icon is codicon screen-full upstream; Cursor
+ * registers panel-maximize as chevron-up and its toggled restore icon
+ * as chevron-down. Swap the glyphs on the .codicon element in classic
+ * scope; when maximized the toggled state puts .checked on the codicon
+ * label itself (aria-label "Restore Panel"). The left/right/top panel
+ * rotation rules above still apply.
+ */
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))):not(.hc-black):not(.hc-dark):not(.hc-light) .part.panel > .title .monaco-action-bar .action-item .action-label.separator {
+	background-color: transparent;
+}
+
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title .global-actions .codicon-panel-maximize::before {
+	content: '\eab7'; /* codicon chevron-up */
+}
+
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title .global-actions .codicon-panel-maximize.checked::before {
+	content: '\eab4'; /* codicon chevron-down */
+}

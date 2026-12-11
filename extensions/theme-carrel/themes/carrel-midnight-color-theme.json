@@ -206,7 +206,7 @@
 		"tab.activeBackground": "#2E3440",
 		"tab.activeForeground": "#D8DEE9",
 		"tab.activeBorder": "#2E3440",
-		"tab.activeBorderTop": "#93A5FA",
+		"tab.activeBorderTop": "#00000000",
 		"tab.inactiveBackground": "#242933",
 		"tab.inactiveForeground": "#A5B0C4",
 		"tab.border": "#D8DEE91F",

@@ -154,6 +154,12 @@ export class PaneCompositeBar extends Disposable {
 	private hasExtensionsRegistered: boolean = false;
 	private dimension: Dimension | undefined;
 	private needsSizeRecompute = false;
+	// Carrel: id of a composite whose next open is explicit through this bar
+	// (view-switcher row, context-menu pin-and-open), consumed by
+	// `onDidViewContainerVisible`. Opens that bypass the bar (layout restore,
+	// activity-action clicks) never set it, so the upstream hide-and-revert
+	// for empty `hideIfEmpty` containers is preserved for those paths.
+	private explicitlyOpenedCompositeId: string | undefined;
 
 	constructor(
 		private readonly location: ViewContainerLocation,
@@ -212,7 +218,19 @@ export class PaneCompositeBar extends Disposable {
 			activityHoverOptions: this.options.activityHoverOptions,
 			preventLoopNavigation: this.options.preventLoopNavigation,
 			openComposite: async (compositeId, preserveFocus) => {
-				return (await this.paneCompositePart.openPaneComposite(compositeId, !preserveFocus)) ?? null;
+				// Carrel: mark the open as explicit so that an empty `hideIfEmpty`
+				// container (e.g. References before any references exist, or an
+				// extension container whose views are all `when`-gated off) stays
+				// open instead of being hidden again by onDidViewContainerVisible
+				// (which would immediately revert to the default composite).
+				this.explicitlyOpenedCompositeId = compositeId;
+				try {
+					return (await this.paneCompositePart.openPaneComposite(compositeId, !preserveFocus)) ?? null;
+				} finally {
+					if (this.explicitlyOpenedCompositeId === compositeId) {
+						this.explicitlyOpenedCompositeId = undefined;
+					}
+				}
 			},
 			getActivityAction: compositeId => this.getCompositeActions(compositeId).activityAction,
 			getCompositePinnedAction: compositeId => this.getCompositeActions(compositeId).pinnedAction,
@@ -385,7 +403,17 @@ export class PaneCompositeBar extends Disposable {
 			this.addComposite(viewContainer);
 			this.compositeBar.activateComposite(viewContainer.id);
 
-			if (this.shouldBeHidden(viewContainer)) {
+			// Carrel: an explicit open through the composite bar (view
+			// switcher) must stick even when the container is currently empty
+			// (`hideIfEmpty` with no active views); hiding it here would
+			// immediately revert to the default composite and make the
+			// switcher row a no-op. The container still hides via
+			// `showOrHideViewContainer` once its last view deactivates.
+			const explicitlyOpened = this.explicitlyOpenedCompositeId === id;
+			if (explicitlyOpened) {
+				this.explicitlyOpenedCompositeId = undefined;
+			}
+			if (!explicitlyOpened && this.shouldBeHidden(viewContainer)) {
 				const viewContainerModel = this.viewDescriptorService.getViewContainerModel(viewContainer);
 				if (viewContainerModel.activeViewDescriptors.length === 0) {
 					// Update the composite bar by hiding

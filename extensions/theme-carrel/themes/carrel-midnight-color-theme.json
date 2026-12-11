@@ -202,7 +202,7 @@
 		"editorStickyScrollHover.background": "#3B4252",
 		"editorGroup.border": "#ffffff0d",
 		"editorGroupHeader.tabsBackground": "#191c22",
-		"editorGroupHeader.tabsBorder": "#00000000",
+		"editorGroupHeader.tabsBorder": "#ffffff0d",
 		"editorGroupHeader.border": "#00000000",
 		"editorGroupHeader.noTabsBackground": "#191c22",
 		"tab.activeBackground": "#1e2127",

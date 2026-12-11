@@ -177,10 +177,10 @@
 	border: 1px solid var(--vscode-commandCenter-border);
 	overflow: hidden;
 	margin: 0 6px;
-	/* Carrel: full pill radius (Cursor 1.x-style search pill) instead of the
-		upstream rounded-rectangle command launcher; height and max-width are
-		measured from the downloaded Cursor-family bundle (22px / 600px). */
-	border-radius: 999px;
+	/* Carrel: 6px radius measured from the Cursor-family bundle (R17
+		visual parity; was a full 999px pill). Height and max-width are
+		measured from the same bundle (22px / 600px). */
+	border-radius: 6px;
 	height: 22px;
 	width: 38vw;
 	max-width: 600px;

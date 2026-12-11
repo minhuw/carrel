@@ -64,6 +64,12 @@
 	font-variant-numeric: tabular-nums;
 }
 
+/* Carrel: 14px status bar codicons, measured from the Cursor classic
+ * bundle (upstream default is 16px). */
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item span.codicon {
+	font-size: 14px;
+}
+
 .monaco-workbench .part.statusbar > .items-container > .statusbar-item.has-beak {
 	position: relative;
 }

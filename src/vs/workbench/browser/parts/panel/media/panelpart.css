@@ -107,6 +107,15 @@
  * The visual box stays 22px tall; an absolutely-positioned, transparent
  * ::after extends the interactive hit area to the 24px a11y minimum without
  * changing the layout rhythm (no extra margin/height on the item itself).
+ *
+ * Cursor classic parity (measured from its desktop workbench CSS): the
+ * composite-bar label rule sets font-size 12px, font-weight 500 and
+ * text-transform none (!important), overriding the stock pane-composite
+ * 11px/700/uppercase item styling, so panel labels render in title case
+ * ("Problems", "Output", "Terminal") at medium weight. The checked pill
+ * background is color-mix(list.inactiveSelectionBackground 90%, transparent)
+ * with panelTitle.activeForeground text. HC themes keep the neutral grey
+ * pill (their list.inactiveSelectionBackground is a saturated tint).
  */
 .monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item {
 	position: relative;
@@ -138,12 +147,23 @@
 	outline-offset: 1px;
 }
 
-.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item:not(.checked) .action-label {
-	opacity: 0.67;
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item .action-label {
+	font-size: 12px;
+	font-weight: 500;
+	text-transform: none;
 }
 
 .monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.checked {
 	background-color: rgba(127, 127, 127, 0.12);
+	color: var(--vscode-panelTitle-activeForeground);
+}
+
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))):not(.hc-black):not(.hc-dark):not(.hc-light) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.checked {
+	background-color: color-mix(in srgb, var(--vscode-list-inactiveSelectionBackground) 90%, transparent);
+}
+
+.monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))):not(.hc-black):not(.hc-dark):not(.hc-light) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.checked:hover {
+	background-color: var(--vscode-list-inactiveSelectionBackground);
 }
 
 .monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.panel > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item .active-item-indicator,

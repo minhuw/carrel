@@ -934,12 +934,12 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			},
 			[LayoutSettings.COMMAND_CENTER]: {
 				type: 'boolean',
-				// Carrel: default on (product decision, R12: the command pill is
-				// Carrel's primary launcher affordance). Cursor's bundle measured
-				// effective default is off (audit R11: registration default false
-				// and no onboarding write exists), so this intentionally diverges
-				// from Cursor; users can turn it off via this setting.
-				default: true,
+				// Carrel: default off for visual parity with the Cursor classic
+				// editor, whose bundle measured effective default is off (audit
+				// R11: registration default false and no onboarding write exists;
+				// R12 flipped this on as a product decision, R17 reverts it).
+				// Users can turn the command pill on via this setting.
+				default: false,
 				markdownDescription: isWeb ?
 					localize('window.commandCenterWeb', "Show command launcher together with the window title.") :
 					localize({ key: 'window.commandCenter', comment: ['{0}, {1} is a placeholder for a setting identifier.'] }, "Show command launcher together with the window title. This setting only has an effect when {0} is not set to {1}.", '`#window.customTitleBarVisibility#`', '`never`'),

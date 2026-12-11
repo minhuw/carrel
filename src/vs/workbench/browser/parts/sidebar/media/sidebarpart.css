@@ -164,18 +164,19 @@
 }
 
 /*
- * Carrel: soften the classic sidebar section headers (Explorer workspace
- * root, Outline, Timeline, ...) — stock style is bold + uppercase from
- * `paneview.css`. Normal casing and semibold weight keep the hierarchy
- * (section above tree items) without the stock shouting. Scoped to the
- * primary sidebar; the panel and auxiliary bar keep stock headers.
+ * Carrel: classic sidebar section headers (Explorer workspace root,
+ * Outline, Timeline, ...) at semibold weight. Casing follows the
+ * reference design measured in the Cursor classic bundle (uppercase
+ * `CARREL`/`OUTLINE`/`TIMELINE` section titles), overriding R5's
+ * deliberate normal-case styling. Scoped to the primary sidebar; the
+ * panel and auxiliary bar keep stock headers.
  */
 .monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.sidebar .monaco-pane-view .pane > .pane-header {
 	font-weight: var(--vscode-fontWeight-semiBold, 600);
 }
 
 .monaco-workbench:where(:not(.modern-ui.modern-ui-connected-editor-tabs:not(.agent-sessions-workbench))) .part.sidebar .monaco-pane-view .pane > .pane-header > .title {
-	text-transform: none;
+	text-transform: uppercase;
 }
 
 /*
